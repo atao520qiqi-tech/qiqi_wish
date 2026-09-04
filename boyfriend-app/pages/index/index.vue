@@ -30,7 +30,7 @@
       <view v-for="order in pendingOrders" :key="order.id" class="order-card">
         <view class="order-header">
           <view class="order-time">🕐 {{ formatTime(order.createdAt) }}</view>
-          <text class="order-id">#{{ order.id }}</text>
+          <text class="order-id">No.{{ order.id }}</text>
         </view>
 
         <view class="order-items">
@@ -67,7 +67,7 @@
       <view v-for="order in acceptedOrders" :key="order.id" class="order-card accepted-card">
         <view class="order-header">
           <view class="order-time">🎯 已接收 {{ formatTime(order.createdAt) }}</view>
-          <text class="order-id">#{{ order.id }}</text>
+          <text class="order-id">No.{{ order.id }}</text>
         </view>
 
         <view class="order-items">

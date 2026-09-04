@@ -53,10 +53,7 @@
             <text class="o-status-emoji">{{ statusEmoji(order.status) }}</text>
             <text class="o-status-text">{{ order.status }}</text>
           </view>
-          <view class="o-card-meta">
-            <text class="o-time">🕐 {{ formatTime(order.createdAt) }}</text>
-            <text class="o-id">#{{ order.id }}</text>
-          </view>
+          <view class="o-no-badge">No.{{ order.id }}</view>
         </view>
 
         <!-- 商品列表 -->
@@ -122,7 +119,7 @@
     <view v-if="detailOrder" class="o-overlay" @click.self="detailOrder = null">
       <view class="o-detail">
         <view class="o-detail-head">
-          <view class="o-detail-id">心愿 #{{ detailOrder.id }}</view>
+          <view class="o-detail-id">心愿 No.{{ detailOrder.id }}</view>
           <text class="o-detail-close" @click="detailOrder = null">×</text>
         </view>
         <view :class="['o-status-tag big', statusClass(detailOrder.status)]">
@@ -392,9 +389,18 @@ view, text, scroll-view { box-sizing: border-box; }
   display: flex; justify-content: space-between; align-items: center;
   margin-bottom: 18rpx;
 }
-.o-card-meta { display: flex; align-items: center; gap: 12rpx; }
-.o-time { color: #888; font-size: 22rpx; }
-.o-id { color: #ccc; font-size: 22rpx; }
+/* 编号小徽章：替代原来的 #13 灰字 */
+.o-no-badge {
+  flex-shrink: 0;
+  padding: 4rpx 16rpx;
+  border-radius: 100rpx;
+  background: linear-gradient(135deg, #fff0f6, #ffe3ee);
+  color: #ff6b9d;
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  line-height: 1.4;
+}
 
 .o-status-tag {
   display: flex; align-items: center; gap: 6rpx;

@@ -126,7 +126,12 @@ button::after { border: 0; }
 
 .order-id {
   font-size: 22rpx;
-  color: #bbb;
+  font-weight: 700;
+  color: #4a90d9;
+  background: #e3f2fd;
+  padding: 4rpx 16rpx;
+  border-radius: 100rpx;
+  letter-spacing: 1rpx;
 }
 
 .order-status.done-badge {
@@ -373,7 +378,12 @@ button::after { border: 0; }
 
 .history-id {
   font-size: 22rpx;
-  color: #ccc;
+  font-weight: 700;
+  color: #4a90d9;
+  background: #e3f2fd;
+  padding: 4rpx 16rpx;
+  border-radius: 100rpx;
+  letter-spacing: 1rpx;
 }
 
 .history-items {
