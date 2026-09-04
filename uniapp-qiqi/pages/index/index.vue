@@ -42,18 +42,20 @@
         <view class="mt-search-clear" v-if="searchText" @click="clearSearch">×</view>
       </view>
 
-      <!-- 热搜：横向滚动 -->
+      <!-- 热搜：横向滚动（视口裁剪，词条永远不会进入 🔥 区域） -->
       <view class="mt-hotwords" v-if="!searchText">
         <text class="mt-hotwords-icon">🔥</text>
-        <view class="mt-hotwords-track">
-          <view
-            class="mt-hotword"
-            v-for="(w,i) in hotWordsDup"
-            :key="i"
-            @click="quickSearch(w)"
-            hover-class="mt-hotword-hover"
-          >
-            <text class="mt-hotword-text">{{ w }}</text>
+        <view class="mt-hotwords-viewport">
+          <view class="mt-hotwords-track">
+            <view
+              class="mt-hotword"
+              v-for="(w,i) in hotWordsDup"
+              :key="i"
+              @click="quickSearch(w)"
+              hover-class="mt-hotword-hover"
+            >
+              <text class="mt-hotword-text">{{ w }}</text>
+            </view>
           </view>
         </view>
       </view>
@@ -387,7 +389,12 @@ export default {
       return this.categories;
     },
     filteredCount() {
-      return this.itemsByCat[this.activeId]?.length || 0;
+      // 与搜索结果列表同源：统计所有"含匹配项的分类"下的物品总数，
+      // 不能只数 activeId 分类（搜索时高亮分类可能不含结果，会导致有结果却显示 0）
+      return this.visibleCategories.reduce(
+        (sum, c) => sum + ((this.itemsByCat[c.id] && this.itemsByCat[c.id].length) || 0),
+        0
+      );
     },
     cartCount() {
       return this.cart.reduce((s, x) => s + x.qty, 0);

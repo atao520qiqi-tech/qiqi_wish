@@ -40,7 +40,9 @@ button::after { border: 0; }
 /* ========== 顶部 Header（多元素版） ========== */
 .mt-header {
   background: linear-gradient(135deg, #ff5b8d 0%, #ff8ab3 50%, #ffb3c6 100%);
-  padding: 24rpx 24rpx 36rpx;
+  /* custom 导航下内容贴顶，顶部 padding 叠加状态栏高度；
+     H5 端 --status-bar-height 为 0 不影响，小程序/App 端自动避开系统状态栏 */
+  padding: calc(24rpx + var(--status-bar-height, 0px)) 24rpx 36rpx;
   position: relative;
   z-index: 100;
   flex-shrink: 0;
@@ -207,30 +209,14 @@ scroll-view { -webkit-overflow-scrolling: touch; }
   margin-left: 8rpx;
 }
 
-/* 热搜词条：横向无限滚动，词条绝不越过 🔥 */
+/* 热搜词条：横向无限滚动。
+   结构：🔥 图标固定在左，右侧是 .mt-hotwords-viewport 视口（overflow:hidden），
+   词条轨道在视口内部做位移动画 —— 词条被视口裁剪，结构上永远不会进入 🔥 区域，
+   不再需要遮罩去"盖"。 */
 .mt-hotwords {
   display: flex;
   align-items: center;
   margin-top: 18rpx;
-  position: relative;
-  isolation: isolate;       /* 创建独立堆叠上下文，避免 z-index 污染 */
-}
-
-/* 左侧不透明遮罩：完全盖住 🔥 区域 + 右侧渐隐过渡，词条绝对不可能显示出来 */
-.mt-hotwords::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 160rpx;            /* 🔥 + 充足渐隐区 */
-  background: linear-gradient(to right,
-    #ff5b8d 0%,
-    #ff5b8d 80rpx,         /* 前 80rpx 是 🔥 区域，不透明 */
-    #ff8ab3 90rpx,
-    rgba(255,138,179,0) 160rpx);
-  pointer-events: none;
-  z-index: 3;
 }
 
 .mt-hotwords-icon {
@@ -239,22 +225,29 @@ scroll-view { -webkit-overflow-scrolling: touch; }
   font-weight: 600;
   flex-shrink: 0;
   line-height: 1;
-  padding: 6rpx 12rpx;
-  position: relative;
-  z-index: 5;             /* 🔥 在最上层，永远可见 */
+  padding: 6rpx 12rpx 6rpx 0;   /* 只保留与滚动区的右间距 */
 }
 
-.mt-hotwords-track {
+/* 视口：占据 🔥 右侧剩余空间，超出部分一律裁剪 */
+.mt-hotwords-viewport {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  /* 左缘渐隐：词条滑入视口左缘时淡出，渐隐区完全位于 🔥 右侧，不碰火苗 */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 48rpx);
+  mask-image: linear-gradient(to right, transparent 0, #000 48rpx);
+}
+
+/* 轨道：宽度由两份词条内容撑开（width:max-content），无额外 padding，
+   translateX(-50%) 位移正好是一份词条的宽度，循环点完全重合、无缝跳动；
+   首个词条与 🔥 的视觉间距由视口左缘 48rpx 渐隐区自然形成 */
+.mt-hotwords-track {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   white-space: nowrap;
-  overflow: hidden;
-  position: relative;
-  z-index: 1;             /* 词条在底层，被 ::before 遮住 */
-  /* 加左 padding 让第一个词条与 🔥 有视觉间距 */
-  padding-left: 24rpx;
+  width: max-content;
   animation: hotscroll 18s linear infinite;
   will-change: transform;
 }
