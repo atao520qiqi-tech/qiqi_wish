@@ -95,9 +95,11 @@ export default {
     },
     formatDate(ts) {
       if (!ts) return '';
-      return new Date(ts).toLocaleString('zh-CN', {
-        month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      const pad = n => String(n).padStart(2, '0');
+      // 统一显示完整年月日时分：2026-09-05 01:46
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
   }
 };

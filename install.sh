@@ -77,6 +77,8 @@ SMTP_PORT=465
 SMTP_USER=
 SMTP_PASS=
 ORDER_NOTIFY_TO=
+# 琪琪（女友）邮箱：男友接单/完成后的通知发到这里；留空则回退到上面的 ORDER_NOTIFY_TO
+QIQUI_NOTIFY_TO=
 
 # 服务端口
 PORT=3001

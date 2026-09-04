@@ -271,19 +271,24 @@ export default {
     formatTime(ts) {
       if (!ts) return '';
       const d = new Date(ts);
-      const now = new Date();
-      const isToday = d.toDateString() === now.toDateString();
+      if (isNaN(d.getTime())) return '';
       const pad = n => String(n).padStart(2, '0');
-      if (isToday) return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-      const yest = new Date(now); yest.setDate(now.getDate() - 1);
-      if (d.toDateString() === yest.toDateString()) return '昨天 ' + `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-      return `${d.getMonth() + 1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      // 统一显示完整年月日时分：2026-09-05 01:08
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     },
     goBack() {
-      uni.navigateBack();
+      // 页面栈有上一页（从首页点进来）→ 正常返回；
+      // 栈里只有自己（直接打开链接/刷新页面）→ reLaunch 回首页，否则 navigateBack 会静默失败
+      const pages = getCurrentPages();
+      if (pages.length > 1) {
+        uni.navigateBack();
+      } else {
+        uni.reLaunch({ url: '/pages/index/index' });
+      }
     },
     goShop() {
-      uni.switchTab({ url: '/pages/index/index' });
+      // 首页不是 tabBar 页面（pages.json 未配 tabBar），不能用 switchTab，用 reLaunch
+      uni.reLaunch({ url: '/pages/index/index' });
     },
     showToast(msg) {
       this.toastMsg = msg;
@@ -311,10 +316,10 @@ view, text, scroll-view { box-sizing: border-box; }
 
 .page-orders { min-height: 100vh; padding-bottom: 60rpx; }
 
-/* 顶部 */
+/* 顶部（custom 导航：顶部 padding 叠加状态栏高度，H5 端为 0 不影响） */
 .o-header {
   background: linear-gradient(135deg, #ff5b8d 0%, #ff8ab3 100%);
-  padding: 30rpx 24rpx;
+  padding: calc(30rpx + var(--status-bar-height, 0px)) 24rpx 30rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;

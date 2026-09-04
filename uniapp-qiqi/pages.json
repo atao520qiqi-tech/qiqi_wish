@@ -14,6 +14,7 @@
         {
             "path": "pages/orders/orders",
             "style": {
+                "navigationStyle": "custom",
                 "navigationBarTitleText": "我的心愿单",
                 "navigationBarBackgroundColor": "#ff5b8d",
                 "navigationBarTextStyle": "white",

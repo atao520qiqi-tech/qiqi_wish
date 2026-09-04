@@ -102,21 +102,23 @@ function getTransporter() {
   return _transporter;
 }
 
-async function sendMail(subject, text) {
+async function sendMail(subject, text, to) {
   const t = getTransporter();
   if (!t) {
     console.warn('[mail] skipped (SMTP env not set)');
     return false;
   }
+  // 收件人：默认发男友邮箱（新心愿通知）；状态流转通知（已接单/已完成）传琪琪邮箱
+  const recipient = to || process.env.ORDER_NOTIFY_TO;
   try {
     const info = await t.sendMail({
       from: `"琪琪许愿铺 💌" <${process.env.SMTP_USER}>`,
-      to:   process.env.ORDER_NOTIFY_TO,
+      to:   recipient,
       subject,
       text,
       headers: { 'X-Priority': '1' },
     });
-    console.log(`[mail] sent: ${info.messageId} (accepted=${(info.accepted||[]).length}, rejected=${(info.rejected||[]).length})`);
+    console.log(`[mail] sent to ${recipient}: ${info.messageId} (accepted=${(info.accepted||[]).length}, rejected=${(info.rejected||[]).length})`);
     if ((info.rejected || []).length) console.warn('[mail] rejected by server:', info.rejected);
     return true;
   } catch (e) {
@@ -272,16 +274,20 @@ http.createServer(async (req, res) => {
       if (!rows.length) { res.writeHead(404); return res.end(JSON.stringify({ error: '订单不存在' })); }
 
       // 状态流转：已接单 -> 通知琪琪；已完成 -> 通知琪琪
+      // 收件人为琪琪邮箱（QIQUI_NOTIFY_TO），未配置时回退到 ORDER_NOTIFY_TO
+      const qiqiMail = process.env.QIQUI_NOTIFY_TO || process.env.ORDER_NOTIFY_TO;
       try {
         if (status === '已接单') {
           await sendMail(
             '🎯 心愿已被接收｜琪琪许愿铺',
-            `琪琪的心愿 #${id} 已被男朋友接收！\n他正在路上，请耐心等待 ♡\n\n接收时间：${new Date().toLocaleString('zh-CN')}`
+            `琪琪的心愿 #${id} 已被男朋友接收！\n他正在路上，请耐心等待 ♡\n\n接收时间：${new Date().toLocaleString('zh-CN')}`,
+            qiqiMail
           );
         } else if (status === '已完成') {
           await sendMail(
             '✅ 心愿已完成｜琪琪许愿铺',
-            `心愿 #${id} 已经完成兑现 ♡\n完成时间：${new Date().toLocaleString('zh-CN')}`
+            `心愿 #${id} 已经完成兑现 ♡\n完成时间：${new Date().toLocaleString('zh-CN')}`,
+            qiqiMail
           );
         }
       } catch (e) { console.error('[mail on update]', e.message); }

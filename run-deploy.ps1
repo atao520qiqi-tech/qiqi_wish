@@ -142,6 +142,7 @@ SMTP_PORT=465
 SMTP_USER=
 SMTP_PASS=
 ORDER_NOTIFY_TO=
+QIQUI_NOTIFY_TO=
 PORT=3001
 "@))
 SSHCmd "echo '$b64' | base64 -d > /opt/qiqi-wish/.env"

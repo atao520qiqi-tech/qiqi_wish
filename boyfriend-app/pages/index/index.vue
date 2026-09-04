@@ -204,7 +204,10 @@ export default {
     formatTime(ts) {
       if (!ts) return '';
       const d = new Date(ts);
-      return d.toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      if (isNaN(d.getTime())) return '';
+      const pad = n => String(n).padStart(2, '0');
+      // 统一显示完整年月日时分：2026-09-05 01:08
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
   }
 };
