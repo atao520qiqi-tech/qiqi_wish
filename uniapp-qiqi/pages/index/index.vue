@@ -199,8 +199,8 @@
     </view>
 
     <!-- 心愿单弹层 -->
-    <view v-if="cartOpen" class="mt-overlay" @click.self="cartOpen = false">
-      <view class="mt-drawer">
+    <view v-if="cartOpen" class="mt-overlay" @click="cartOpen = false">
+      <view class="mt-drawer" @click.stop>
         <view class="mt-drawer-head">
           <view class="mt-drawer-title-wrap">
             <text class="mt-drawer-title">我的心愿单</text>
@@ -209,14 +209,6 @@
           <view class="mt-drawer-clear" @click="clearCart">
             <text>🗑</text>
             <text>清空</text>
-          </view>
-        </view>
-
-        <!-- 进度条 -->
-        <view class="mt-cart-progress" v-if="cartCount">
-          <text class="mt-cart-progress-text">已完成 {{ cartCount }} / 5 颗心</text>
-          <view class="mt-cart-progress-bar">
-            <view class="mt-cart-progress-fill" :style="{ width: progressPct + '%' }"></view>
           </view>
         </view>
 
@@ -398,9 +390,6 @@ export default {
     },
     cartCount() {
       return this.cart.reduce((s, x) => s + x.qty, 0);
-    },
-    progressPct() {
-      return Math.min(this.cartCount / 5 * 100, 100);
     },
     pendingOrderCount() {
       return this.orders.filter(o => o.status === '待实现' || o.status === '已接单').length;

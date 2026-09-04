@@ -116,8 +116,8 @@
     </view>
 
     <!-- 详情弹层 -->
-    <view v-if="detailOrder" class="o-overlay" @click.self="detailOrder = null">
-      <view class="o-detail">
+    <view v-if="detailOrder" class="o-overlay" @click="detailOrder = null">
+      <view class="o-detail" @click.stop>
         <view class="o-detail-head">
           <view class="o-detail-id">心愿 No.{{ detailOrder.id }}</view>
           <text class="o-detail-close" @click="detailOrder = null">×</text>

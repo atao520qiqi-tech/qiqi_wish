@@ -817,40 +817,6 @@ scroll-view { -webkit-overflow-scrolling: touch; }
   gap: 6rpx;
 }
 
-/* 进度条 */
-.mt-cart-progress {
-  padding: 18rpx 28rpx;
-  background: #fff8fa;
-  display: flex;
-  align-items: center;
-  gap: 14rpx;
-}
-
-.mt-cart-progress-text {
-  font-size: 22rpx;
-  color: #ff5b8d;
-  white-space: nowrap;
-  font-weight: 600;
-}
-
-.mt-cart-progress-bar {
-  flex: 1;
-  height: 12rpx;
-  background: #FFE0EC;
-  border-radius: 6rpx;
-  overflow: hidden;
-  position: relative;
-}
-
-.mt-cart-progress-fill {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #ff5b8d, #ff8ab3, #ffb3c6);
-  border-radius: 6rpx;
-  transition: width 0.4s ease;
-  width: 0%;
-}
-
 .mt-drawer-list {
   flex: 1;
   padding: 0 28rpx;
