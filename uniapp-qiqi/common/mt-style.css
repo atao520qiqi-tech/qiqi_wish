@@ -6,31 +6,44 @@ page {
     radial-gradient(circle at 80% 0%, #FFF0E8 0%, transparent 35%),
     linear-gradient(180deg, #FFF8FA 0%, #f5f5f5 30%);
   color: #333;
-  /* 禁止页面级滚动，所有滚动都在组件内部 */
-  height: 100vh;
+  /* 禁止页面级滚动，所有滚动都在组件内部。
+     用 100% 而非 100vh：H5 下 page 映射到 uni-page-body，
+     其父级 uni-page-wrapper 的高度已扣除原生导航栏，100vh 会多出导航栏高度导致整页可滚 */
+  height: 100%;
   overflow: hidden;
   width: 100%;
+  overscroll-behavior: none;
 }
 
-view, text, button, image, scroll-view, input, textarea {
+/* 注意：H5 编译后标签名是 uni-view / uni-scroll-view 等，必须同时覆盖，
+   否则 scroll-view 的 padding 会按 content-box 额外撑宽，导致右侧内容溢出被裁 */
+view, text, button, image, scroll-view, input, textarea,
+uni-view, uni-text, uni-button, uni-image, uni-scroll-view, uni-input, uni-textarea {
   box-sizing: border-box;
 }
 
 button { font: inherit; border: 0; background: transparent; padding: 0; margin: 0; line-height: 1; }
 button::after { border: 0; }
 
+/* 根容器：flex 列布局，高度精确填满导航栏以下区域，自身不滚动。
+   底部 padding 与固定购物车栏高度（120rpx + 安全区）一致，
+   主体两栏区域的底边正好落在购物车栏顶边，不会被遮挡 */
 .page-meituan {
-  min-height: 100vh;
-  padding-bottom: 130rpx;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: calc(120rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom, 0px));
 }
 
 /* ========== 顶部 Header（多元素版） ========== */
 .mt-header {
   background: linear-gradient(135deg, #ff5b8d 0%, #ff8ab3 50%, #ffb3c6 100%);
   padding: 24rpx 24rpx 36rpx;
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 100;
+  flex-shrink: 0;
   box-shadow: 0 6rpx 20rpx rgba(255,91,141,0.25);
 }
 
@@ -282,6 +295,7 @@ scroll-view { -webkit-overflow-scrolling: touch; }
   margin: 24rpx 24rpx 0;
   display: flex;
   gap: 16rpx;
+  flex-shrink: 0;
 }
 
 .mt-banner {
@@ -329,8 +343,10 @@ scroll-view { -webkit-overflow-scrolling: touch; }
   display: flex;
   background: #f5f5f5;
   margin-top: 16rpx;
-  /* 关键：mt-body 是有限高度容器，让内部 scroll-view 自然滚动 */
-  height: calc(100vh - 320rpx);
+  /* flex:1 + min-height:0：自动填满 header 以下、购物车栏以上的剩余空间，
+     不再用写死的 100vh 计算（100vh 含导航栏高度，会让主体底部超出屏幕） */
+  flex: 1;
+  min-height: 0;
   border-radius: 24rpx 24rpx 0 0;
   overflow: hidden;
 }
@@ -342,11 +358,19 @@ scroll-view { -webkit-overflow-scrolling: touch; }
   background: #f5f5f5;
   /* 让 scroll-view 自动填满 mt-body 的高度 */
   height: 100%;
+  /* 滚动到边界时不把滚动链传给外层，保证外层纹丝不动 */
+  overscroll-behavior: contain;
   /* 彻底隐藏滚动条（覆盖全局兜底） */
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
 .mt-left::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+/* 滚动内容内部包裹层：底部留白必须放在内容里（scroll-view 宿主上的 padding
+   在 H5 只会缩小滚动视口、不会产生可滚动的尾部空间） */
+.mt-left-inner {
+  padding-bottom: 24rpx;
+}
 
 .mt-cat-item {
   position: relative;
@@ -389,12 +413,22 @@ scroll-view { -webkit-overflow-scrolling: touch; }
   background: #fff;
   /* 让 scroll-view 自动填满 mt-body 的高度 */
   height: 100%;
-  padding: 0 20rpx 150rpx; /* 底部留 150rpx(cart-bar 120rpx + 30rpx 安全间距)，最后一项不被遮挡 */
+  min-width: 0;
+  /* 注意：padding 不要写在 scroll-view 宿主上 —— H5 下宿主 padding 会按
+     content-box 额外撑宽（右缘 +20rpx*2 溢出被裁），且底部 padding 不会
+     形成可滚动尾部空间。左右/底部留白统一放到 .mt-right-inner 内容层 */
+  overscroll-behavior: contain;
   /* 彻底隐藏滚动条 */
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
 .mt-right::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+/* 右侧滚动内容包裹层：左右留白 + 尾部留白都在滚动内容内部，
+   最后一个菜品滚到底时完整停在购物车栏上方 */
+.mt-right-inner {
+  padding: 0 20rpx 24rpx;
+}
 
 /* 搜索结果标题（仅搜索时显示） */
 .mt-search-header {
@@ -625,13 +659,19 @@ scroll-view { -webkit-overflow-scrolling: touch; }
   bottom: 0;
   left: 0;
   right: 0;
-  height: 120rpx;
   background: #2c2c2c;
   display: flex;
   align-items: center;
   padding: 0 20rpx;
   z-index: 99;
-  padding-bottom: env(safe-area-inset-bottom);
+  /* 总高度 = 120rpx 内容 + 底部安全区；border-box 保证内容区恒定 120rpx。
+     此高度与 .page-meituan 的 padding-bottom 一致，两栏底边正好贴着栏顶 */
+  box-sizing: border-box;
+  height: 120rpx;
+  height: calc(120rpx + constant(safe-area-inset-bottom));
+  height: calc(120rpx + env(safe-area-inset-bottom, 0px));
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .mt-cart-bar-icon {

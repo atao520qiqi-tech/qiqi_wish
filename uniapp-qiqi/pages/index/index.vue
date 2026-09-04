@@ -77,15 +77,17 @@
     <view class="mt-body">
       <!-- 左侧分类（带 emoji + 红点标识） -->
       <scroll-view class="mt-left" scroll-y :show-scrollbar="false">
-        <view
-          v-for="cat in categories"
-          :key="cat.id"
-          :class="['mt-cat-item', { active: activeId === cat.id }]"
-          @click="switchCat(cat.id)"
-        >
-          <text class="mt-cat-emoji">{{ cat.emoji }}</text>
-          <view class="mt-cat-text">{{ cat.name }}</view>
-          <view class="mt-cat-count" v-if="cat.count">{{ cat.count }}款</view>
+        <view class="mt-left-inner">
+          <view
+            v-for="cat in categories"
+            :key="cat.id"
+            :class="['mt-cat-item', { active: activeId === cat.id }]"
+            @click="switchCat(cat.id)"
+          >
+            <text class="mt-cat-emoji">{{ cat.emoji }}</text>
+            <view class="mt-cat-text">{{ cat.name }}</view>
+            <view class="mt-cat-count" v-if="cat.count">{{ cat.count }}款</view>
+          </view>
         </view>
       </scroll-view>
 
@@ -102,6 +104,7 @@
         :show-scrollbar="false"
         @scroll="onRightScroll"
       >
+        <view class="mt-right-inner">
         <!-- 搜索结果标题（仅搜索时显示） -->
         <view class="mt-search-header" v-if="searchText">
           <text class="mt-search-header-text">✨ 找到 {{ filteredCount }} 个相关心愿</text>
@@ -169,6 +172,7 @@
           <text class="mt-empty-emoji">🍃</text>
           <text>没有找到相关的美味~</text>
           <text style="font-size:22rpx;color:#ccc;margin-top:12rpx;">换个关键词试试吧</text>
+        </view>
         </view>
       </scroll-view>
     </view>
