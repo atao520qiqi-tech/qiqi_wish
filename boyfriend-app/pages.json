@@ -1,0 +1,44 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "心愿守护",
+        "navigationBarBackgroundColor": "#2c3e50",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#f4f6f8"
+      }
+    },
+    {
+      "path": "pages/history/history",
+      "style": {
+        "navigationBarTitleText": "已完成心愿",
+        "navigationBarBackgroundColor": "#2c3e50",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#f4f6f8"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "心愿守护",
+    "navigationBarBackgroundColor": "#2c3e50",
+    "backgroundColor": "#f4f6f8"
+  },
+  "tabBar": {
+    "color": "#999",
+    "selectedColor": "#4a90d9",
+    "backgroundColor": "#fff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "心愿单"
+      },
+      {
+        "pagePath": "pages/history/history",
+        "text": "已完成"
+      }
+    ]
+  }
+}
