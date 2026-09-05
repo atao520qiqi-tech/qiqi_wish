@@ -315,6 +315,10 @@ export default {
         { id: 'fruit', name: '水果', emoji: '🍓', subtitle: '新鲜水灵灵的小心甜', count: 0 },
         { id: 'snack', name: '小零食', emoji: '🍿', subtitle: '赵一鸣同款快乐', count: 0 },
         { id: 'drink', name: '饮料', emoji: '🧋', subtitle: '奶茶汽水果汁都安排', count: 0 },
+        { id: 'date', name: '约会', emoji: '🎡', subtitle: '出去玩也要牵着你', count: 0 },
+        { id: 'trip', name: '出游', emoji: '🚄', subtitle: '世界那么大带你去', count: 0 },
+        { id: 'beauty', name: '美妆', emoji: '💄', subtitle: '把你宠得漂漂亮亮', count: 0 },
+        { id: 'voucher', name: '兑换券', emoji: '🎫', subtitle: '撒娇耍赖都好使', count: 0 },
         { id: 'company', name: '陪伴', emoji: '🌅', subtitle: '一起做喜欢的事', count: 0 },
         { id: 'love', name: '宠爱', emoji: '💐', subtitle: '想把最好的都给你', count: 0 }
       ],
@@ -339,7 +343,7 @@ export default {
       ],
       placeholderIdx: 0,
       placeholderTimer: null,
-      hotWords: ['草莓大福', '瑞幸生椰拿铁', '辣条', '车厘子', '炸鸡', '麻辣烫', '芒果', '一杯柠檬茶'],
+      hotWords: ['草莓大福', '瑞幸生椰拿铁', '辣条', '车厘子', '炸鸡', '麻辣烫', '芒果', '麻辣小龙虾', '口红', '游乐园', '万能道歉券', '冰糖葫芦', '蓝莓', '高铁短途旅行'],
       hotWordsDup: [],   // 热搜词复制一份用于无缝循环滚动
       scrollIntoViewId: '',          // 点击左菜单时设置，scroll-view 滚动到这个 id
       scrollTopForAnchor: 0,         // 兜底：手动设置 scroll-top
@@ -428,6 +432,10 @@ export default {
       if (c === '水果') return 'fruit';
       if (c === '小零食') return 'snack';
       if (c === '饮料') return 'drink';
+      if (c === '约会') return 'date';
+      if (c === '出游') return 'trip';
+      if (c === '美妆') return 'beauty';
+      if (c === '兑换券') return 'voucher';
       if (c === '陪伴') return 'company';
       if (c === '宠爱') return 'love';
       return 'food';
@@ -454,7 +462,31 @@ export default {
         '🌅': '#FFD580', '🍳': '#FFF0D0', '🚴': '#E8F0FF', '📖': '#F8F0E0',
         '🛍️': '#FFF0E8', '🛏️': '#E0EFFF', '💆': '#FFE8F0', '💐': '#FFF0F8',
         '💌': '#FFF5F0', '🎵': '#F0EEFF', '📸': '#FFF8E8', '✨': '#FFFDE0',
-        '🤍': '#F8F8F8'
+        '🤍': '#F8F8F8',
+        // —— 新增商品 emoji 底色 ——
+        '🦞': '#FFE0D0', '🥓': '#FFE8DC', '🐟': '#E0F0FF', '🌯': '#FFF0D8',
+        '🥙': '#FFF0E0', '🍚': '#FFF8E8',
+        '🥞': '#FFF5E0', '🍨': '#F0F8FF', '🍩': '#FFF0E8', '🎂': '#FFF0F5',
+        '🫐': '#E8EEFF', '🍌': '#FFFBE0', '🥥': '#F5FFF0', '🍈': '#F0FFF0',
+        '🍘': '#FFF5E8', '🍬': '#FFF0F8', '🥒': '#E8FFF0', '🌻': '#FFFDE0',
+        '🐤': '#FFF8E0', '🦀': '#FFE8E0',
+        '🌴': '#F0FFF5', '🍼': '#F5F8FF', '🍑': '#FFE8F0', '🍯': '#FFF8E0',
+        '💇': '#FFE8F0', '☂️': '#E8F0FF', '🥐': '#FFF5E0', '💅': '#FFE8F5',
+        '🌙': '#E8EEFF', '💬': '#E8F5FF',
+        '🎁': '#FFF0F0', '🧸': '#FFF0E8', '🧤': '#F0F0FF', '📿': '#FFF5E0',
+        '🧧': '#FFE8E8', '🌹': '#FFF0F2',
+        '💄': '#FFE0EC', '🌸': '#FFF0F5', '🧖': '#F0E8FF', '🤲': '#FFE8F0',
+        '🎀': '#FFF0F5', '👗': '#F5E8FF', '🎨': '#FFF8E0', '🧴': '#E8FFF8',
+        '💝': '#FFE8F0',
+        '🎢': '#E8F0FF', '🎡': '#E8F5FF', '🎰': '#F0E8FF', '🌇': '#FFF0E0',
+        '🧺': '#FFF5E0', '🏮': '#FFE8E0', '🦒': '#FFF8E0', '🌄': '#FFE8D8',
+        '💍': '#FFF8E0',
+        '🥺': '#FFF5F0', '🤗': '#FFE8F0', '🤐': '#F0F0F5', '🧹': '#F0FFF0',
+        '🛒': '#FFF0E8', '📚': '#F8F0E8', '🎟️': '#FFF0F0', '⏰': '#F0F5FF',
+        '🍽️': '#FFF5EA',
+        '🏡': '#F0FFF0', '⛄': '#F0F8FF', '🏖️': '#E8F8FF', '⛺': '#F5FFF0',
+        '🚄': '#E8F0FF', '♨️': '#FFF0E8', '🎤': '#F0E8FF', '🚗': '#E8F0FF',
+        '🎫': '#FFF0F5'
       };
       return palette[emoji] || '#FFE8F0';
     },
