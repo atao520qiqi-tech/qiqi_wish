@@ -5,20 +5,19 @@
 // sold：已许愿次数，从后端 /api/item-stats 接口实时拉取，不在本地写死
 function makeItem(id, name, category, priceLabel, emoji, image, hot) {
   const o = { id: id, name: name, category: category, priceLabel: priceLabel, emoji: emoji, image: '/static/items/' + id + '.jpg' };
-  // 不再设置 o.sold，由前端请求后端实时获取
-  if (hot) o.hot = true;
+  // hot 不再写死，由前端按每个大类本周许愿次数动态计算
   return o;
 }
 
 const items = [
   // ===== 美食（标 HOT） =====
-  makeItem('bbq',       '烧烤拼盘',     '美食', '吃完记得亲一口',       '🍢', 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=400&q=70', true),
+  makeItem('bbq',       '烧烤拼盘',     '美食', '吃完记得亲一口',       '🍢', 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=400&q=70'),
   makeItem('cutlet',    '香酥大鸡排',   '美食', '这一口归你',           '🍗', 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=400&q=70'),
-  makeItem('hotpot',    '双人小火锅',   '美食', '你涮我捞，刚刚好',     '🍲', 'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=70', true),
+  makeItem('hotpot',    '双人小火锅',   '美食', '你涮我捞，刚刚好',     '🍲', 'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=70'),
   makeItem('mala',      '麻辣烫大份',   '美食', '我喂你吃那口最辣的',   '🌶️', 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&q=70'),
   makeItem('lazi',      '麻辣香锅',     '美食', '辣到哈气就亲我一口',   '🥘', 'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400&q=70'),
   makeItem('chuaner',   '川式冒菜',     '美食', '麻得嘴唇都在想你',     '🍜', 'https://images.unsplash.com/photo-1582450871972-ab5ca641643d?w=400&q=70'),
-  makeItem('kfc',       '炸鸡全家桶',   '美食', '抱着桶一起刷剧',       '🍗', 'https://images.unsplash.com/photo-1562967914-608f82629710?w=400&q=70', true),
+  makeItem('kfc',       '炸鸡全家桶',   '美食', '抱着桶一起刷剧',       '🍗', 'https://images.unsplash.com/photo-1562967914-608f82629710?w=400&q=70'),
   makeItem('pizza',     '芝心披萨',     '美食', '边吃边给我擦嘴角',     '🍕', 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=70'),
   makeItem('burger',    '牛肉汉堡',     '美食', '你咬一口我咬一口',     '🍔', 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=70'),
   makeItem('rice',      '黄焖鸡米饭',   '美食', '连汤汁都不许剩',       '🍱', 'https://images.unsplash.com/photo-1567337710282-00832b415979?w=400&q=70'),
@@ -29,8 +28,8 @@ const items = [
   makeItem('steak',     '黑椒牛排',     '美食', '切好喂我一口',         '🥩', 'https://images.unsplash.com/photo-1558030006-450675393462?w=400&q=70'),
   makeItem('pasta',     '奶油意面',     '美食', '盘底的酱归你',         '🍝', 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=400&q=70'),
   makeItem('salad',     '清爽蔬果碗',   '美食', '吃草也要一起',         '🥗', 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=70'),
-  makeItem('crayfish',  '麻辣小龙虾',   '美食', '剥好的虾肉都归你',     '🦞', 'spicy Chinese crayfish xiaolongxia in red chili sauce, big plate, food photography', true),
-  makeItem('bbq-meat',  '炭火烤肉双人餐','美食', '你烤肉我负责张嘴',     '🥓', 'Chinese BBQ grilled pork belly and beef slices on charcoal grill, lettuce', true),
+  makeItem('crayfish',  '麻辣小龙虾',   '美食', '剥好的虾肉都归你',     '🦞', 'spicy Chinese crayfish xiaolongxia in red chili sauce, big plate, food photography'),
+  makeItem('bbq-meat',  '炭火烤肉双人餐','美食', '你烤肉我负责张嘴',     '🥓', 'Chinese BBQ grilled pork belly and beef slices on charcoal grill, lettuce'),
   makeItem('suancaiyu', '酸菜鱼大份',   '美食', '刺我挑你只管吃',       '🐟', 'Chinese sauerkraut fish soup suancaiyu in big white bowl, chili oil'),
   makeItem('luosifen',  '柳州螺蛳粉',   '美食', '臭得刚好是你的味道',   '🍜', 'Liuzhou luosifen river snail rice noodles spicy soup with pickled bamboo shoots'),
   makeItem('jianbing',  '煎饼果子加蛋', '美食', '排队也给你买到',       '🌯', 'Chinese jianbing guozi crepe street food with egg and crispy wonton, hands holding'),
@@ -41,8 +40,8 @@ const items = [
   makeItem('sukiyaki',  '日式寿喜烧',   '美食', '无菌蛋我给你打好',     '🥘', 'Japanese sukiyaki hot pot with marbled beef slices, tofu and vegetables'),
 
   // ===== 甜品 =====
-  makeItem('dessert',     '草莓奶油蛋糕', '甜品', '第一口蛋糕喂给你',     '🍰', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=70', true),
-  makeItem('tea',         '珍珠奶茶',     '甜品', '吸管留给你那杯',       '🧋', 'https://images.unsplash.com/photo-1558857563-b371033873b8?w=400&q=70', true),
+  makeItem('dessert',     '草莓奶油蛋糕', '甜品', '第一口蛋糕喂给你',     '🍰', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=70'),
+  makeItem('tea',         '珍珠奶茶',     '甜品', '吸管留给你那杯',       '🧋', 'https://images.unsplash.com/photo-1558857563-b371033873b8?w=400&q=70'),
   makeItem('icecream',    '双球冰淇淋',   '甜品', '舔到鼻尖也甜',         '🍦', 'https://images.unsplash.com/photo-1488900128323-21503983a07e?w=400&q=70'),
   makeItem('macaron',     '马卡龙礼盒',   '甜品', '我吃甜你吃我',         '🧁', 'https://images.unsplash.com/photo-1558326567-98ae2405596b?w=400&q=70'),
   makeItem('tiramisu',    '提拉米苏',     '甜品', '可可粉蹭到鼻尖了',     '🍮', 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&q=70'),
@@ -53,16 +52,16 @@ const items = [
   makeItem('mangopancake','芒果班戟',     '甜品', '奶油蹭嘴角我来舔',     '🥞', 'Hong Kong style mango pancake with whipped cream and fresh mango chunks'),
   makeItem('grassjelly',  '芋圆烧仙草',   '甜品', '芋圆都舀给你',         '🍨', 'grass jelly dessert with taro balls, red beans and brown sugar syrup, iced'),
   makeItem('puff',        '酥皮泡芙',     '甜品', '爆浆的那一下分你',     '🍩', 'cream puff choux pastry filled with custard cream, powdered sugar on top'),
-  makeItem('duriancrepe', '榴莲千层',     '甜品', '爱吃的人懂它的浪漫',   '🎂', 'durian mille crepe cake slice with layers of cream on white plate', true),
+  makeItem('duriancrepe', '榴莲千层',     '甜品', '爱吃的人懂它的浪漫',   '🎂', 'durian mille crepe cake slice with layers of cream on white plate'),
   makeItem('swissroll',   '奶冻蛋糕卷',   '甜品', '卷起来的都是温柔',     '🍰', 'soft swiss roll cake with cream filling on pretty plate, afternoon tea'),
   makeItem('tanghulu',    '冰糖葫芦',     '甜品', '第一颗永远给你',       '🍡', 'traditional Beijing tanghulu candied hawthorn sticks glazed with sugar shell'),
-  makeItem('basque',      '巴斯克芝士蛋糕','甜品', '焦香里全是宠溺',       '🧀', 'basque burnt cheesecake slice with creamy texture on small plate', true),
+  makeItem('basque',      '巴斯克芝士蛋糕','甜品', '焦香里全是宠溺',       '🧀', 'basque burnt cheesecake slice with creamy texture on small plate'),
 
   // ===== 水果 =====
   makeItem('fruit-box',   '缤纷水果切盒', '水果', '我负责切你负责夸',     '🍓', 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=400&q=70'),
   makeItem('mango',       '海南大芒果',   '水果', '帮你把核剔干净',       '🥭', 'https://images.unsplash.com/photo-1553279030-83ba509d846c?w=400&q=70'),
-  makeItem('cherry',      '智利车厘子',   '水果', '梗都摘好了直接吃',     '🍒', 'https://images.unsplash.com/photo-1520006403909-838d6b92c22e?w=400&q=70', true),
-  makeItem('strawberry',  '丹东草莓',     '水果', '尖尖最甜的那颗给你',   '🍓', 'https://images.unsplash.com/photo-1518635017498-87f514b751ba?w=400&q=70', true),
+  makeItem('cherry',      '智利车厘子',   '水果', '梗都摘好了直接吃',     '🍒', 'https://images.unsplash.com/photo-1520006403909-838d6b92c22e?w=400&q=70'),
+  makeItem('strawberry',  '丹东草莓',     '水果', '尖尖最甜的那颗给你',   '🍓', 'https://images.unsplash.com/photo-1518635017498-87f514b751ba?w=400&q=70'),
   makeItem('watermelon',  '麒麟西瓜',     '水果', '中间无籽那一口',       '🍉', 'https://images.unsplash.com/photo-1502741224143-90386d7f8c82?w=400&q=70'),
   makeItem('kiwi',        '佳沛猕猴桃',   '水果', '皮我来削',             '🥝', 'https://images.unsplash.com/photo-1585059895524-72359e06133a?w=400&q=70'),
   makeItem('grape',       '阳光玫瑰葡萄', '水果', '整串都是你的',         '🍇', 'https://images.unsplash.com/photo-1599819811279-d5ad9cccf838?w=400&q=70'),
@@ -70,16 +69,16 @@ const items = [
   makeItem('dragon',      '红心火龙果',   '水果', '吃了一口嘴也红了',     '🐉', 'https://images.unsplash.com/photo-1527325678287-58b94d1cb1e3?w=400&q=70'),
   makeItem('durian',      '猫山王榴莲',   '水果', '臭得只许在我面前吃',   '🥭', 'cut open premium musang king durian showing rich golden creamy flesh'),
   makeItem('lychee',      '妃子笑荔枝',   '水果', '剥一碗喂给你',         '🍒', 'fresh lychee fruit, peeled white flesh with red bumpy skin, bowl'),
-  makeItem('blueberry',   '蓝莓一大盒',   '水果', '一颗一颗喂到嘴边',     '🫐', 'fresh ripe blueberries overflowing in a small box, close up', true),
+  makeItem('blueberry',   '蓝莓一大盒',   '水果', '一颗一颗喂到嘴边',     '🫐', 'fresh ripe blueberries overflowing in a small box, close up'),
   makeItem('banana',      '小米蕉一把',   '水果', '帮你剥好皮',           '🍌', 'bunch of ripe small bananas on wooden table, warm light'),
   makeItem('coconut',     '冰镇椰青',     '水果', '吸管插好递给你',       '🥥', 'young green coconut with drinking straw, cold water droplets'),
   makeItem('orange',      '果冻橙一箱',   '水果', '爆汁的那种甜',         '🍊', 'sliced juicy oranges showing jelly-like flesh, fresh fruit'),
   makeItem('mangosteen',  '山竹一大袋',   '水果', '白白胖胖像你',         '🍈', 'fresh mangosteen fruits with purple skin, some opened showing white segments'),
 
   // ===== 小零食 =====
-  makeItem('snack-box',     '赵一鸣零食大礼包', '小零食', '拆开就是约会',         '🍿', 'https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=400&q=70', true),
+  makeItem('snack-box',     '赵一鸣零食大礼包', '小零食', '拆开就是约会',         '🍿', 'https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=400&q=70'),
   makeItem('chips',         '乐事大薯片',       '小零食', '最后一片留给你',       '🥔', 'https://images.unsplash.com/photo-1613919113640-25732ec5e61f?w=400&q=70'),
-  makeItem('spicy',         '麻辣王子辣条',     '小零食', '辣到流泪就抱紧',       '🌶️', 'https://images.unsplash.com/photo-1606471191009-63994c53433b?w=400&q=70', true),
+  makeItem('spicy',         '麻辣王子辣条',     '小零食', '辣到流泪就抱紧',       '🌶️', 'https://images.unsplash.com/photo-1606471191009-63994c53433b?w=400&q=70'),
   makeItem('weilong',       '卫龙大面筋',       '小零食', '分享童年的甜',         '🌶️', 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=70'),
   makeItem('beef-jerk',     '牛肉干大包',       '小零食', '嚼劲满分像你',         '🥩', 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=70'),
   makeItem('squid',         '手撕鱿鱼条',       '小零食', '边吃边讲悄悄话',       '🦑', 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400&q=70'),
@@ -99,14 +98,14 @@ const items = [
   makeItem('konjac',        '魔芋爽一盒',       '小零食', '辣嗦嗦地求抱抱',       '🌶️', 'spicy konjac snack strips in red chili oil, chinese snack pack'),
   makeItem('snowcracker',   '旺旺雪饼',         '小零食', '雪白雪白像初雪',       '🍘', 'wangwang snow rice crackers with white sugar coating stacked'),
   makeItem('tigerfeet',     '虎皮凤爪',         '小零食', '软糯脱骨全给你',       '🐤', 'braised tiger skin chicken feet in soy sauce, chinese deli snack'),
-  makeItem('crabnoodle',    '咸蛋黄蟹黄拌面',   '小零食', '拌好第一筷子归你',     '🦀', 'crab roe noodles with salted egg yolk sauce, golden rich, bowl', true),
+  makeItem('crabnoodle',    '咸蛋黄蟹黄拌面',   '小零食', '拌好第一筷子归你',     '🦀', 'crab roe noodles with salted egg yolk sauce, golden rich, bowl'),
 
   // ===== 饮料 =====
   makeItem('xicha',       '喜茶满杯橙子',         '饮料', '橙子片贴脸上拍一张',   '🍊', 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&q=70'),
   makeItem('bawang',      '霸王茶姬伯牙绝弦',     '饮料', '茉莉香里藏了我的心思', '🍵', 'https://images.unsplash.com/photo-1571805341302-f857806e5b9c?w=400&q=70'),
   makeItem('nai',         '奈雪霸气芝士葡萄',     '饮料', '奶盖蹭到鼻尖好可爱',   '🍇', 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=400&q=70'),
   makeItem('chabao',      '茶百道鲜百香',         '饮料', '百香果籽一起吸进去',   '🥤', 'https://images.unsplash.com/photo-1546039907-7fa05f864c02?w=400&q=70'),
-  makeItem('luckin',      '瑞幸生椰拿铁',         '饮料', '打工人也需要你的甜',   '☕', 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=70', true),
+  makeItem('luckin',      '瑞幸生椰拿铁',         '饮料', '打工人也需要你的甜',   '☕', 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=70'),
   makeItem('star',        '星冰乐草莓',           '饮料', '尖顶留到最后吃',       '🍓', 'https://images.unsplash.com/photo-1469307670224-ddb937228b4d?w=400&q=70'),
   makeItem('cola',        '可口可乐瓶装',         '饮料', '冰镇的递给你',         '🥤', 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400&q=70'),
   makeItem('sprite',      '雪碧柠檬味',           '饮料', '透心凉心飞扬',         '💚', 'https://images.unsplash.com/photo-1624552184280-9e9631bbeee9?w=400&q=70'),
@@ -114,7 +113,7 @@ const items = [
   makeItem('suanmei',     '酸梅汤一扎',           '饮料', '酸酸甜甜像你吃醋的样子', '🧊', 'https://images.unsplash.com/photo-1546171753-97d7676e4602?w=400&q=70'),
   makeItem('yogurt',      '活乳酸菌饮料',         '饮料', '肠道通畅心情好',       '🥛', 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&q=70'),
   makeItem('beer',        '1664 白啤',            '饮料', '微醺的时候抱紧我',     '🍺', 'https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=400&q=70'),
-  makeItem('lemontea',    '港式冻柠茶',           '饮料', '少冰少糖都听你的',     '🍋', 'Hong Kong style iced lemon tea with lemon slices, condensation on glass', true),
+  makeItem('lemontea',    '港式冻柠茶',           '饮料', '少冰少糖都听你的',     '🍋', 'Hong Kong style iced lemon tea with lemon slices, condensation on glass'),
   makeItem('coconutmilk', '椰树椰汁',             '饮料', '白白嫩嫩你也是',       '🌴', 'classic coconut milk carton and glass of white coconut milk drink'),
   makeItem('admilk',      'AD 钙奶一排',          '饮料', '喝了快高长大亲亲',     '🍼', 'AD calcium milk drink small bottles for kids, retro chinese snack'),
   makeItem('wangzai',     '旺仔牛奶',             '饮料', '再看就把我喝掉',       '🥛', 'wangzai milk drink in red can with cute cartoon boy, classic chinese'),
@@ -123,7 +122,7 @@ const items = [
   makeItem('mxlemon',    '蜜雪柠檬水',           '饮料', '四块钱的快乐管够',     '🍋', 'iced lemonade in large cup with lemon slices, summer street drink'),
 
   // ===== 约会 =====
-  makeItem('amusement',   '游乐园疯玩一整天', '约会', '过山车抓紧我的手',     '🎢', 'colorful amusement park with roller coaster and ferris wheel, blue sky', true),
+  makeItem('amusement',   '游乐园疯玩一整天', '约会', '过山车抓紧我的手',     '🎢', 'colorful amusement park with roller coaster and ferris wheel, blue sky'),
   makeItem('ferris',      '摩天轮夜景',       '约会', '到最高点就亲一下',     '🎡', 'ferris wheel at night with city lights, romantic purple sky'),
   makeItem('claw',        '抓娃娃机',         '约会', '抓到的娃娃都归你',     '🎰', 'claw crane machine full of cute plush toys, arcade neon lights'),
   makeItem('beach-date',  '海边看日落',       '约会', '沙子我来帮你抖',       '🌇', 'couple beach date at golden sunset, sea waves and warm orange sky'),
@@ -138,13 +137,13 @@ const items = [
   makeItem('snow',        '一起去看雪',       '出游', '把你裹成小熊',         '⛄', 'romantic snow winter scene with couple scarf and gloves, snowflakes'),
   makeItem('beachresort', '海边度假三天',     '出游', '听着海浪声醒来',       '🏖️', 'beach resort with hammock between palm trees, turquoise sea, vacation'),
   makeItem('camping',     '星空露营',         '出游', '帐篷我来搭你指挥',     '⛺', 'camping tent under starry night sky with warm camp light, outdoors'),
-  makeItem('hsrtrip',     '高铁短途旅行',     '出游', '票我订好你带人',       '🚄', 'chinese high speed train at station, weekend getaway mood', true),
+  makeItem('hsrtrip',     '高铁短途旅行',     '出游', '票我订好你带人',       '🚄', 'chinese high speed train at station, weekend getaway mood'),
   makeItem('onsen',       '下雪天泡温泉',     '出游', '泡完脸蛋红扑扑',       '♨️', 'japanese onsen hot spring in winter snow, steam rising, wooden bath'),
   makeItem('concert',     '演唱会门票',       '出游', '陪你喊到嗓子哑',       '🎤', 'concert stage with colorful lights and crowd cheering, live music'),
   makeItem('roadtrip',    '周末自驾游',       '出游', '副驾永远是你的',       '🚗', 'road trip with car on coastal highway at sunset, freedom vibe'),
 
   // ===== 美妆 =====
-  makeItem('lipstick',    '口红一支',       '美妆', '色号你挑我买单',       '💄', 'luxury red lipstick on soft pink background with rose petals, elegant', true),
+  makeItem('lipstick',    '口红一支',       '美妆', '色号你挑我买单',       '💄', 'luxury red lipstick on soft pink background with rose petals, elegant'),
   makeItem('perfume',     '淡香水一瓶',     '美妆', '喷了只许给我闻',       '🌸', 'elegant perfume bottle surrounded by pink flowers, soft light'),
   makeItem('facemask',    '面膜十片装',     '美妆', '陪你一起敷脸自拍',     '🧖', 'korean facial sheet masks skincare set, pink spa mood'),
   makeItem('handcream',   '滋养护手霜',     '美妆', '小手要一直软软的',     '🤲', 'hand cream tube with flowers on cozy vanity table, skincare'),
@@ -155,7 +154,7 @@ const items = [
   makeItem('makeupbox',   '联名彩妆礼盒',   '美妆', '拆开像过节一样',       '💝', 'pink makeup gift box with ribbon bow, cosmetics surprise present'),
 
   // ===== 兑换券 =====
-  makeItem('sorrycoupon',   '万能道歉券',   '兑换券', '生气时出示立刻认错',   '🥺', 'cute sorry coupon card with puppy eyes and hearts, cartoon style', true),
+  makeItem('sorrycoupon',   '万能道歉券',   '兑换券', '生气时出示立刻认错',   '🥺', 'cute sorry coupon card with puppy eyes and hearts, cartoon style'),
   makeItem('hugcoupon',     '随时抱抱券',   '兑换券', '全天候无限兑换',       '🤗', 'hug coupon card with cute teddy bear hugging, warm cartoon style'),
   makeItem('quietcoupon',   '不顶嘴券',     '兑换券', '你说什么都点头',       '🤐', 'funny zipper mouth emoji coupon card, cute obedience certificate'),
   makeItem('chorecoupon',   '家务全包券',   '兑换券', '碗我洗地我拖一天',     '🧹', 'cleaning supplies bucket mop and gloves, chore day cartoon card'),
@@ -167,7 +166,7 @@ const items = [
 
   // ===== 陪伴 =====
   makeItem('game',      '陪玩一局游戏',   '陪伴', '输了也不许生气',           '🎮', 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400&q=70'),
-  makeItem('movie',     '点播电影之夜',   '陪伴', '恐怖镜头要躲我怀里',       '🎬', 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=70', true),
+  makeItem('movie',     '点播电影之夜',   '陪伴', '恐怖镜头要躲我怀里',       '🎬', 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=70'),
   makeItem('walk',      '公园漫步',       '陪伴', '手不许松',                 '🌅', 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=70'),
   makeItem('cook',      '一起做顿饭',     '陪伴', '你负责尝我负责做',         '🍳', 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=70'),
   makeItem('bike',      '夜骑单车',       '陪伴', '下坡的时候抱我腰',         '🚴', 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&q=70'),
@@ -182,7 +181,7 @@ const items = [
   makeItem('allnight',  '通宵陪聊',       '陪伴', '不开心就打给我',           '💬', 'two people chatting on phone under blanket late night, warm glow'),
 
   // ===== 宠爱 =====
-  makeItem('massage',   '十分钟按摩',     '宠爱', '按完你也要亲我一口',       '💆', 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400&q=70', true),
+  makeItem('massage',   '十分钟按摩',     '宠爱', '按完你也要亲我一口',       '💆', 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400&q=70'),
   makeItem('flowers',   '一束鲜花',       '宠爱', '花配你你配我',             '💐', 'https://images.unsplash.com/photo-1523438885200-e635ba2c371e?w=400&q=70'),
   makeItem('letter',    '一封手写信',     '宠爱', '字丑但心诚',               '💌', 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=400&q=70'),
   makeItem('song',      '一首专属歌',     '宠爱', '歌词里都是你',             '🎵', 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&q=70'),
@@ -194,7 +193,7 @@ const items = [
   makeItem('handwarmer','可爱暖手宝',     '宠爱', '冬天小手交给我捂',         '🧤', 'cute portable hand warmer plush design, winter cozy pink'),
   makeItem('necklace',  '小项链一条',     '宠爱', '戴上就不许摘',             '📿', 'delicate silver heart pendant necklace in jewelry box, romantic gift'),
   makeItem('hongbao',   '惊喜小红包',     '宠爱', '想买什么自己挑',           '🧧', 'red envelope hongbao with little hearts, lucky money surprise'),
-  makeItem('plushbouquet','玩偶花束',     '宠爱', '不会谢的浪漫',             '🌹', 'bouquet made of plush toys instead of flowers, cute gift wrapping', true)
+  makeItem('plushbouquet','玩偶花束',     '宠爱', '不会谢的浪漫',             '🌹', 'bouquet made of plush toys instead of flowers, cute gift wrapping')
 ];
 
 export default items;

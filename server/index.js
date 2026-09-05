@@ -162,10 +162,19 @@ http.createServer(async (req, res) => {
       return res.end(JSON.stringify(rows.map(row)));
     }
 
-    // GET /api/item-stats  （每个菜品被许愿的总次数，按 item.id 聚合 qty）
+    // GET /api/item-stats  （每个商品本周被许愿的次数，按 item.id 聚合 qty；本周一 00:00 起算，+08:00）
     if (req.method === 'GET' && pathname === '/api/item-stats') {
+      // 计算本周一 00:00:00（+08:00）
+      const cnMs = Date.now() + 8 * 3600 * 1000;
+      const cn = new Date(cnMs);
+      const day = cn.getUTCDay(); // 0=周日,1=周一
+      const diff = day === 0 ? 6 : day - 1;
+      const monday = new Date(cnMs - diff * 86400000);
+      monday.setUTCHours(0, 0, 0, 0);
+      const weekStart = monday.toISOString().slice(0, 19).replace('T', ' ');
       const [rows] = await pool.query(
-        "SELECT items FROM orders WHERE status != '已取消'"
+        "SELECT items FROM orders WHERE status != '已取消' AND created_at >= ?",
+        [weekStart]
       );
       const map = {};
       for (const r of rows) {

@@ -126,7 +126,9 @@
               <image
                 :src="item.image"
                 mode="aspectFill"
+                :class="{loaded: loadedIds.has(item.id)}"
                 style="width:100%;height:100%;border-radius:16rpx;"
+                @load="onImgLoad(item.id)"
                 @error="onImgError(item.id, $event)"
                 v-if="!imgFailed.has(item.id)"
               ></image>
@@ -137,13 +139,13 @@
               >
                 <text class="mt-item-emoji-bg">{{ item.emoji }}</text>
               </view>
-              <text class="mt-item-badge" v-if="item.hot">本周心愿榜</text>
+              <text class="mt-item-badge" v-if="hotIds.has(item.id)">本周心愿榜</text>
             </view>
             <view class="mt-item-info">
               <view class="mt-item-name-row">
                 <text class="mt-item-emoji-inline">{{ item.emoji }}</text>
                 <text class="mt-item-name">{{ item.name }}</text>
-                <text class="mt-hot-tag" v-if="item.hot">HOT</text>
+                <text class="mt-hot-tag" v-if="hotIds.has(item.id)">HOT</text>
               </view>
               <text class="mt-item-price-label">{{ item.priceLabel }}</text>
               <view class="mt-item-bottom">
@@ -181,7 +183,7 @@
 
     <!-- 底部购物车栏 -->
     <view class="mt-cart-bar">
-      <view class="mt-cart-bar-icon" @click="openCart">
+      <view :class="['mt-cart-bar-icon', { pulse: cartCount > 0 }]" @click="openCart">
         <text class="mt-cart-emoji">🛒</text>
         <view class="mt-cart-bar-badge" v-if="cartCount">{{ cartCount }}</view>
       </view>
@@ -223,7 +225,9 @@
               <image
                 :src="x.image"
                 mode="aspectFill"
+                :class="{loaded: loadedIds.has(x.id)}"
                 style="width:100%;height:100%;border-radius:14rpx;"
+                @load="onImgLoad(x.id)"
                 @error="onImgError(x.id, $event)"
                 v-if="!imgFailed.has(x.id)"
               ></image>
@@ -279,6 +283,14 @@
     <!-- 提交成功提示 -->
     <view v-if="sentOpen" class="mt-sent-modal" @click="sentOpen = false">
       <view class="mt-sent">
+        <view class="mt-particles">
+          <text
+            class="mt-particle"
+            v-for="(p, i) in particles"
+            :key="i"
+            :style="{ '--px': p.x + 'rpx', '--py': p.y + 'rpx', '--pr': p.r + 'deg', 'animation-delay': (i * 0.07) + 's' }"
+          >💕</text>
+        </view>
         <text class="mt-sent-emoji">💌</text>
         <text class="mt-sent-title">心愿已送达 ♡</text>
         <text class="mt-sent-desc">我会记得你的每一个小心愿</text>
@@ -332,6 +344,17 @@ export default {
       knownId: 0,
       timer: null,
       imgFailed: new Set(),
+      loadedIds: new Set(),
+      particles: [
+        { x: -140, y: -180, r: -30 },
+        { x: 140, y: -180, r: 30 },
+        { x: -200, y: -80, r: -50 },
+        { x: 200, y: -80, r: 50 },
+        { x: -120, y: 170, r: -20 },
+        { x: 120, y: 170, r: 20 },
+        { x: 0, y: -220, r: 0 },
+        { x: 180, y: 60, r: 60 }
+      ],
       searchText: '',
       placeholderText: '想吃啥？搜一搜~',
       placeholders: [
@@ -397,6 +420,26 @@ export default {
     },
     pendingOrderCount() {
       return this.orders.filter(o => o.status === '待实现' || o.status === '已接单').length;
+    },
+    // 本周心愿榜：每个大类中本周许愿次数最多的商品（并列一起标；本周无人许愿的大类不标）
+    hotIds() {
+      const ids = new Set();
+      if (!this.itemStatsLoaded) return ids;
+      const byCat = {};
+      for (const it of this.items) {
+        const key = this.mapCategory(it.category);
+        (byCat[key] = byCat[key] || []).push({ id: it.id, sold: this.itemSoldMap[it.id] || 0 });
+      }
+      for (const key of Object.keys(byCat)) {
+        const list = byCat[key];
+        if (!list.length) continue;
+        const maxSold = Math.max(...list.map(x => x.sold));
+        if (maxSold <= 0) continue;
+        for (const x of list) {
+          if (x.sold === maxSold) ids.add(x.id);
+        }
+      }
+      return ids;
     }
   },
   onLoad() {
@@ -442,6 +485,9 @@ export default {
     },
     onImgError(id) {
       this.imgFailed.add(id);
+    },
+    onImgLoad(id) {
+      this.loadedIds.add(id);
     },
     emojiBg(emoji) {
       const palette = {
