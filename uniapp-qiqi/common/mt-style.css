@@ -154,6 +154,19 @@ scroll-view { -webkit-overflow-scrolling: touch; }
 
 .mt-cart-icon { font-size: 32rpx; }
 
+/* 音乐开关：播放时音符轻轻跳动 */
+.mt-music-icon {
+  font-size: 30rpx;
+  display: block;
+}
+.mt-music-icon.on {
+  animation: musicBob 1.2s ease-in-out infinite;
+}
+@keyframes musicBob {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-5rpx) rotate(6deg); }
+}
+
 .mt-cart-badge {
   position: absolute;
   top: -6rpx;

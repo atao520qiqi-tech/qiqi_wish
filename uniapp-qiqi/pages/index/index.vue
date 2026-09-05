@@ -16,6 +16,9 @@
             <text class="mt-day-badge-num">{{ stats.devDay || 1 }}</text>
             <text>天</text>
           </view>
+          <view class="mt-cart-btn" @click="toggleMusic" hover-class="mt-hover">
+            <text :class="['mt-music-icon', { on: musicOn }]">{{ musicOn ? '🎵' : '🔇' }}</text>
+          </view>
           <view class="mt-cart-btn" @click="openOrders" hover-class="mt-hover">
             <text style="font-size:30rpx;">💌</text>
             <text class="mt-cart-badge" v-if="pendingOrderCount">{{ pendingOrderCount }}</text>
@@ -345,6 +348,8 @@ export default {
       timer: null,
       imgFailed: new Set(),
       loadedIds: new Set(),
+      musicOn: true,
+      bgm: null,
       particles: [
         { x: -140, y: -180, r: -30 },
         { x: 140, y: -180, r: 30 },
@@ -444,6 +449,7 @@ export default {
   },
   onLoad() {
     this.hotWordsDup = this.hotWords.concat(this.hotWords); // 无缝循环
+    this.initBgm();
     this.refreshOrders(false);
     this.refreshStats();
     this.refreshItemStats();
@@ -456,6 +462,12 @@ export default {
       this.placeholderIdx = (this.placeholderIdx + 1) % this.placeholders.length;
       this.placeholderText = this.placeholders[this.placeholderIdx];
     }, 3500);
+    // H5 浏览器禁止无交互自动播放：首次触摸页面时补播
+    // #ifdef H5
+    this._bgmTouch = () => this.tryPlayBgm();
+    document.addEventListener('touchstart', this._bgmTouch, { once: true });
+    document.addEventListener('mousedown', this._bgmTouch, { once: true });
+    // #endif
     // 测量分类块 offsetTop（右侧滚动联动用）
     // 图片异步加载，可能改变高度。多次重测保证 onRightScroll 联动准确
     this.$nextTick(() => {
@@ -467,6 +479,13 @@ export default {
   onUnload() {
     if (this.timer) clearInterval(this.timer);
     if (this.placeholderTimer) clearInterval(this.placeholderTimer);
+    if (this.bgm) { try { this.bgm.destroy(); } catch (e) {} this.bgm = null; }
+    // #ifdef H5
+    if (this._bgmTouch) {
+      document.removeEventListener('touchstart', this._bgmTouch);
+      document.removeEventListener('mousedown', this._bgmTouch);
+    }
+    // #endif
   },
   methods: {
     mapCategory(c) {
@@ -488,6 +507,37 @@ export default {
     },
     onImgLoad(id) {
       this.loadedIds.add(id);
+    },
+    // ===== 甜甜 BGM =====
+    initBgm() {
+      try {
+        const bgm = uni.createInnerAudioContext();
+        bgm.src = '/static/audio/bgm.wav';
+        bgm.loop = true;
+        bgm.volume = 0.4;
+        bgm.onError(() => { /* 静默：播放失败不影响使用 */ });
+        this.bgm = bgm;
+        this.tryPlayBgm();
+      } catch (e) { /* 老版本兼容 */ }
+    },
+    tryPlayBgm() {
+      if (this.musicOn && this.bgm) {
+        try { this.bgm.play(); } catch (e) {}
+      }
+    },
+    toggleMusic() {
+      this.musicOn = !this.musicOn;
+      if (!this.bgm) { this.initBgm(); return; }
+      if (this.musicOn) {
+        try { this.bgm.play(); } catch (e) {}
+      } else {
+        try { this.bgm.pause(); } catch (e) {}
+      }
+      uni.showToast({
+        title: this.musicOn ? '音乐开启 ♪' : '音乐已关',
+        icon: 'none',
+        duration: 1200
+      });
     },
     emojiBg(emoji) {
       const palette = {

@@ -120,6 +120,9 @@ const items = [
   makeItem('peachsoda',   '白桃气泡水',           '饮料', '嗝出来都是桃子味',     '🍑', 'white peach sparkling water in clear bottle, pink and fresh'),
   makeItem('yuzutea',     '蜂蜜柚子茶',           '饮料', '亲手冲的才最甜',       '🍯', 'honey yuzu citron tea in glass mug with spoon, warm and cozy'),
   makeItem('mxlemon',    '蜜雪柠檬水',           '饮料', '四块钱的快乐管够',     '🍋', 'iced lemonade in large cup with lemon slices, summer street drink'),
+  makeItem('brulee',      '布蕾脆脆奶芙',         '饮料', '奶盖蹭到嘴角我来擦',   '🍮', 'creme brulee milk tea with cream foam and crispy toppings in cup'),
+  makeItem('mangosago',   '杨枝甘露',             '饮料', '芒果西柚都挑给你',     '🥭', 'mango pomelo sago dessert drink in glass, yellow mango chunks'),
+  makeItem('jasminemilk', '茉莉奶绿',             '饮料', '半糖去冰像你刚刚好',   '🍵', 'jasmine green milk tea in clear cup, light green creamy tea'),
 
   // ===== 约会 =====
   makeItem('amusement',   '游乐园疯玩一整天', '约会', '过山车抓紧我的手',     '🎢', 'colorful amusement park with roller coaster and ferris wheel, blue sky'),
@@ -131,6 +134,7 @@ const items = [
   makeItem('zoo',         '动物园约会',       '约会', '你比小动物可爱多了',   '🦒', 'cute giraffe at zoo close up, sunny day'),
   makeItem('sunrise',     '山顶看日出',       '约会', '困了就靠我肩上',       '🌄', 'sunrise over sea of clouds on mountain top, golden morning light'),
   makeItem('diyrings',    '情侣 DIY 对戒',    '约会', '做好戴上就不许摘',     '💍', 'couple making DIY silver rings together in craft workshop, hands close up'),
+  makeItem('beads',       '一起拼豆豆',       '约会', '你配色我来熨平',       '🧩', 'colorful perler fuse beads pixel art craft on pegboard, cute DIY'),
 
   // ===== 出游 =====
   makeItem('homestay',    '星空民宿一晚',     '出游', '屋顶能看星星那种',     '🏡', 'cozy countryside homestay cabin with warm lights under starry sky'),
@@ -179,6 +183,9 @@ const items = [
   makeItem('manicure',  '陪做美甲',       '陪伴', '做多久都等你',             '💅', 'pink nail art manicure close up, cute heart design'),
   makeItem('bedstory',  '晚安故事连麦',   '陪伴', '讲到你打哈欠',             '🌙', 'reading bedtime story under blanket with warm night light, sleepy cozy'),
   makeItem('allnight',  '通宵陪聊',       '陪伴', '不开心就打给我',           '💬', 'two people chatting on phone under blanket late night, warm glow'),
+  makeItem('coldjoke',  '讲一个冷笑话',   '陪伴', '再冷也要给我笑出声',       '🥶', 'playful cold joke moment, laughing together in winter scarves, cute'),
+  makeItem('riddle',    '脑筋急转弯',     '陪伴', '答不上来要亲我一下',       '🤔', 'playful riddle guessing moment, thinking face with light bulb, cute'),
+  makeItem('lovesaying','讲一句情话',     '陪伴', '耳朵凑过来只说给你听',     '💗', 'whispering sweet words in ear, shy happy couple moment, warm pink mood'),
 
   // ===== 宠爱 =====
   makeItem('massage',   '十分钟按摩',     '宠爱', '按完你也要亲我一口',       '💆', 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400&q=70'),
