@@ -11,13 +11,15 @@ const API_BASE = 'https://wish.zhongtao.me';
 export function fetchOrders() {
   return new Promise((resolve, reject) => {
     uni.request({
+      timeout: 30000,
       url: `${API_BASE}/api/orders`,
       method: 'GET',
       success: (res) => {
-        if (res.statusCode >= 400) return reject(new Error(res.data.error || '获取失败'));
-        resolve(res.data || []);
+        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error((res.data && res.data.error) || '获取失败'));
+        if (!Array.isArray(res.data)) return reject(new Error('订单数据格式错误'));
+        resolve(res.data);
       },
-      fail: (e) => reject(e)
+      fail: () => reject(new Error('网络连接失败，请检查网络'))
     });
   });
 }
@@ -28,15 +30,16 @@ export function fetchOrders() {
 export function createOrder(payload) {
   return new Promise((resolve, reject) => {
     uni.request({
+      timeout: 30000,
       url: `${API_BASE}/api/orders`,
       method: 'POST',
       header: { 'Content-Type': 'application/json' },
       data: payload,
       success: (res) => {
-        if (res.statusCode >= 400) return reject(new Error(res.data.error || '提交失败'));
+        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error((res.data && res.data.error) || '提交失败'));
         resolve(res.data);
       },
-      fail: (e) => reject(e)
+      fail: () => reject(new Error('网络连接失败，请检查网络'))
     });
   });
 }
@@ -54,13 +57,14 @@ export function getPendingCount() {
 export function fetchItemStats() {
   return new Promise((resolve, reject) => {
     uni.request({
+      timeout: 30000,
       url: `${API_BASE}/api/item-stats`,
       method: 'GET',
       success: (res) => {
-        if (res.statusCode >= 400) return reject(new Error(res.data.error || '获取失败'));
+        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error((res.data && res.data.error) || '获取失败'));
         resolve(res.data || {});
       },
-      fail: (e) => reject(e)
+      fail: () => reject(new Error('网络连接失败，请检查网络'))
     });
   });
 }
@@ -71,13 +75,14 @@ export function fetchItemStats() {
 export function fetchStats() {
   return new Promise((resolve, reject) => {
     uni.request({
+      timeout: 30000,
       url: `${API_BASE}/api/stats`,
       method: 'GET',
       success: (res) => {
-        if (res.statusCode >= 400) return reject(new Error(res.data.error || '获取失败'));
+        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error((res.data && res.data.error) || '获取失败'));
         resolve(res.data || {});
       },
-      fail: (e) => reject(e)
+      fail: () => reject(new Error('网络连接失败，请检查网络'))
     });
   });
 }
@@ -92,15 +97,16 @@ export function moneyFormat(n) {
 export function updateOrder(orderId, payload) {
   return new Promise((resolve, reject) => {
     uni.request({
+      timeout: 30000,
       url: `${API_BASE}/api/orders/${orderId}`,
       method: 'PATCH',
       header: { 'Content-Type': 'application/json' },
       data: payload,
       success: (res) => {
-        if (res.statusCode >= 400) return reject(new Error(res.data.error || '更新失败'));
+        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error((res.data && res.data.error) || '更新失败'));
         resolve(res.data);
       },
-      fail: (e) => reject(e)
+      fail: () => reject(new Error('网络连接失败，请检查网络'))
     });
   });
 }
@@ -111,13 +117,14 @@ export function updateOrder(orderId, payload) {
 export function deleteOrder(orderId) {
   return new Promise((resolve, reject) => {
     uni.request({
+      timeout: 30000,
       url: `${API_BASE}/api/orders/${orderId}`,
       method: 'DELETE',
       success: (res) => {
-        if (res.statusCode >= 400) return reject(new Error(res.data.error || '删除失败'));
+        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error((res.data && res.data.error) || '删除失败'));
         resolve(true);
       },
-      fail: (e) => reject(e)
+      fail: () => reject(new Error('网络连接失败，请检查网络'))
     });
   });
 }
