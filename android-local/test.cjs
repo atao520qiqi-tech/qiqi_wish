@@ -54,10 +54,17 @@ async function start(browser,d,w=393,h=820){
     userAgent:'Mozilla/5.0 (Linux; Android 14; Mobile; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/129.0.0.0 Mobile Safari/537.36'});
   pg.setDefaultTimeout(12000);
   pages.push(pg);
-  await pg.addInitScript(() => {
+  await pg.addInitScript(blockFirst => {
     const original=HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play=function(){window.mediaForCheck=this;return original.apply(this,arguments)};
-  });
+    HTMLMediaElement.prototype.play=function(){
+      window.mediaForCheck=this;
+      if(blockFirst){
+        blockFirst=false;
+        return Promise.reject(new DOMException('Requires a tap','NotAllowedError'));
+      }
+      return original.apply(this,arguments)
+    };
+  },testing==='audio-blocked');
   pg.on('pageerror',e=>errors.push([d,e.message,e.stack?.split('\n').slice(0,2).join(' ')]));
   pg.on('console',msg=>{if(msg.type()==='error'&&testing!=='live'&&!/503/.test(msg.text()))errors.push(msg.text().slice(0,155))});
   await pg.route('**/*',r=>network(r,d).catch(e=>{errors.push(e.message.slice(0,150));return r.abort().catch(()=>{})}));
@@ -72,7 +79,8 @@ const resume=pg=>pg.evaluate(()=>window.dispatchEvent(new Event('wishresume')));
 const back=pg=>pg.evaluate(()=>window.wishBack());
 const snap=(pg,n)=>testing==='live'?null:pg.screenshot({path:n+'.png'});
 (async()=>{
- const browser=await chromium.launch({executablePath:process.argv[3],headless:true});
+ const browser=await chromium.launch({executablePath:process.argv[3],headless:true,
+   args:['--autoplay-policy=no-user-gesture-required']});
  try{
  const a=await start(browser,'uniapp-qiqi');
  const b=testing==='mock'?await start(browser,'boyfriend-app',360,740):null;
@@ -80,6 +88,52 @@ const snap=(pg,n)=>testing==='live'?null:pg.screenshot({path:n+'.png'});
  console.log('GET routes',calls.slice(0,5),'product views',await a.locator('.mt-item').count());
  await snap(a,'wish');if(b)await snap(b,'guard');
  if(testing==='live'){assert.equal(errors.length,0);console.log('PASS read-only');return}
+ if (testing==='audio' || testing==='audio-blocked') {
+   const playing=()=>a.evaluate(()=>!!(window.mediaForCheck && !window.mediaForCheck.paused &&
+     !window.mediaForCheck.muted && window.mediaForCheck.currentTime>0))
+   const quiet=()=>a.evaluate(()=>!window.mediaForCheck || window.mediaForCheck.paused)
+   const pause=()=>a.evaluate(()=>window.dispatchEvent(new Event('wishpause')))
+   const reopen=async()=>{
+     await a.reload({waitUntil:'domcontentloaded'})
+     await a.locator('.mt-header').waitFor()
+     await sleep(430)
+   }
+   if(testing==='audio-blocked'){
+     assert(await quiet())
+     await tap(a,'.bunny')
+     await wait(playing)
+     console.log('PASS rejected autoplay recovers on first gesture')
+   } else {
+     await wait(playing)
+     const audio=await a.evaluate(()=>({
+       volume:window.mediaForCheck.volume,
+       loop:window.mediaForCheck.loop,
+       duration:window.mediaForCheck.duration
+     }))
+     assert.deepEqual(audio,{volume:0.85,loop:true,duration:16})
+     await pause()
+     await wait(quiet)
+     await resume(a)
+     await wait(playing)
+     await tap(a,'.mt-music-btn')
+     await wait(quiet)
+     await pause()
+     await resume(a)
+     await sleep(250)
+     assert(await quiet())
+     await reopen()
+     assert(await quiet())
+     await tap(a,'.bunny')
+     assert(await quiet())
+     await tap(a,'.mt-music-btn')
+     await wait(playing)
+     await reopen()
+     await wait(playing)
+     console.log('PASS cold start, loop, pause/resume, saved off/on',audio)
+   }
+   assert.deepEqual(errors,[])
+   return
+ }
  if(testing==='spring') {
    await a.evaluate(()=>document.fonts.ready)
    await sleep(500)
@@ -167,7 +221,6 @@ const snap=(pg,n)=>testing==='live'?null:pg.screenshot({path:n+'.png'});
  await contains(a,'.mt-item','烧烤拼盘');
  assert.equal(await a.locator('.mt-item').count(),12);
  await wait(()=>a.evaluate(()=>[...document.querySelectorAll('.mt-item uni-image img')].some(i=>i.complete && i.naturalWidth>0)));
- await tap(a,'.mt-music-btn');await sleep(380);
  await wait(()=>a.evaluate(()=>window.mediaForCheck && !window.mediaForCheck.paused && window.mediaForCheck.currentTime>0));
  await a.evaluate(()=>window.dispatchEvent(new Event('wishpause')));await wait(()=>a.evaluate(()=>window.mediaForCheck.paused));
  await resume(a);await wait(()=>a.evaluate(()=>!window.mediaForCheck.paused));

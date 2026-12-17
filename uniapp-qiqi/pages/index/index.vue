@@ -180,7 +180,7 @@ export default {
       saved:Array.isArray(saved) ? saved : [], preview:null,
       cart:[], cartOpen:false, note:'', submitting:false, sentOpen:false, knownId:null,
       quiet:uni.getStorageSync('wish-motion') === 'off', away:false,
-      musicOn:uni.getStorageSync('wish-music') === 'on', bgm:null,
+      musicOn:uni.getStorageSync('wish-music') !== 'off', bgm:null,
       orders:[], stats:{}, itemSoldMap:{}, toastMsg:'', flights:[]
     }
   },
@@ -211,16 +211,23 @@ export default {
     this._flightId = 0
     this._message = 0
     // #ifdef H5
-    this._pauseTrack = () => { this.away=true; if (this.bgm) this.bgm.pause() }
-    this._resumeTrack = () => { this.away=false; if (this.musicOn && this.bgm) this.tryPlayBgm() }
-    window.addEventListener('wishpause',this._pauseTrack)
-    window.addEventListener('wishresume',this._resumeTrack)
-    this._bgmHandler = e => this.unlockBgm(e)
-    ;['touchstart','touchend','click','keydown'].forEach(e=>document.addEventListener(e,this._bgmHandler,true))
+    this._pauseTrack = () => {
+      this.away = true
+      if (this.bgm) this.bgm.pause()
+    }
+    this._resumeTrack = () => {
+      this.away = false
+      if (this.musicOn) this.initBgm()
+    }
+    this._visibilityChanged = () => {
+      if (document.hidden) this._pauseTrack()
+      else this._resumeTrack()
+    }
+    window.addEventListener('wishpause', this._pauseTrack)
+    window.addEventListener('wishresume', this._resumeTrack)
+    document.addEventListener('visibilitychange', this._visibilityChanged)
     // #endif
-    // #ifndef H5
     if (this.musicOn) this.initBgm()
-    // #endif
   },
   onShow() {
     this.away=false
@@ -233,11 +240,11 @@ export default {
     clearInterval(this._poll)
     clearTimeout(this._sentTimer)
     clearTimeout(this._toastTimer)
-    if (this.bgm) this.bgm.destroy()
+    this.releaseBgm()
     // #ifdef H5
     window.removeEventListener('wishpause',this._pauseTrack)
     window.removeEventListener('wishresume',this._resumeTrack)
-    this.removeBgmListener()
+    document.removeEventListener('visibilitychange', this._visibilityChanged)
     // #endif
   },
   methods: {
@@ -337,30 +344,63 @@ export default {
       this._toastTimer=setTimeout(()=>{this.toastMsg=''},2100)
     },
     initBgm() {
+      if (!this.musicOn) return
+      // #ifdef H5
+      if (document.hidden) return
+      // #endif
       if (!this.bgm) {
-        const audio=uni.createInnerAudioContext()
-        audio.src='/static/audio/bgm.wav'
-        audio.volume=0.4
-        audio.loop=true
-        audio.onError(()=>{this.musicOn=false; this.showToast('音乐暂时无法播放')})
-        this.bgm=audio
+        // Use the WebView player directly so a rejected play() can be retried on tap.
+        let audio
+        // #ifdef H5
+        audio = new Audio()
+        // #endif
+        // #ifndef H5
+        audio = uni.createInnerAudioContext()
+        audio.onError(() => this.musicFailed(audio))
+        // #endif
+        audio.loop = true
+        audio.volume = 0.85
+        audio.src = '/static/audio/bgm.wav'
+        this.bgm = audio
       }
       this.tryPlayBgm()
     },
     tryPlayBgm() {
-      const play=this.bgm.play()
-      if (play && play.catch) play.catch(()=>{this.musicOn=false})
+      const audio = this.bgm
+      if (!audio || !this.musicOn || audio.paused === false) return
+      const play = audio.play()
+      // #ifdef H5
+      if (play && play.catch) play.catch(error => {
+        if (audio !== this.bgm || !this.musicOn || error.name === 'AbortError') return
+        if (error.name !== 'NotAllowedError') return this.musicFailed(audio)
+        if (this._bgmHandler) return
+        this._bgmHandler = e => {
+          if (e.target && e.target.closest && e.target.closest('.mt-music-btn')) return
+          this.removeBgmListener()
+          if (!document.hidden) this.tryPlayBgm()
+        }
+        document.addEventListener('click', this._bgmHandler, true)
+      })
+      // #endif
     },
-    unlockBgm(e) {
-      if (e.target && e.target.closest && e.target.closest('.mt-music-btn')) return
-      if (this.musicOn) this.initBgm()
+    musicFailed(audio) {
+      if (audio !== this.bgm) return
+      this.musicOn = false
+      this.releaseBgm()
+      this.showToast('音乐暂时无法播放')
+    },
+    releaseBgm() {
       this.removeBgmListener()
+      const audio = this.bgm
+      this.bgm = null
+      if (!audio) return
+      audio.pause()
+      if (audio.destroy) audio.destroy()
     },
     removeBgmListener() {
       // #ifdef H5
-      if (!this._bgmHandler) return
-      ;['touchstart','touchend','click','keydown'].forEach(e=>document.removeEventListener(e,this._bgmHandler,true))
-      this._bgmHandler=null
+      if (this._bgmHandler) document.removeEventListener('click', this._bgmHandler, true)
+      this._bgmHandler = null
       // #endif
     },
     toggleMusic() {

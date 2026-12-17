@@ -35,14 +35,15 @@ python "$src\package_apk.py" "$work\release" $env:WISH_SIGNING_DIR $role
 if ($LASTEXITCODE) { throw '签名或校验失败' }
 ```
 
-prepare.py 重建所选客户端的临时源码目录，商品照片限制到最长边 448 像素。music.py 可重新生成内置音乐。背景音乐默认关闭。标题使用 Ma Shan Zheng，字体分片和 OFL 许可随包分发。
+prepare.py 重建所选客户端的临时源码目录，商品照片限制到最长边 448 像素。music.py 可重新生成内置音乐。女友端初次启动时自动循环播放，应用内音量为 85%。音乐按钮会记住用户选择，切到后台时暂停。标题使用 Ma Shan Zheng，字体分片和 OFL 许可随包分发。
 
 ## 回归测试
 
-本地测试使用 Playwright 与 Chrome。spring、long 和 live 仅需女友端。双端联测模式 mock 还要把心愿守护 1.0.1 的构建产物放入同一个 dist 下的 boyfriend-app 目录。使用 Node 运行 test.cjs，依次传入 Playwright 模块路径、Chrome 可执行文件路径、模式和 dist 目录。
+本地测试使用 Playwright 与 Chrome。audio、audio-blocked、spring、long 和 live 仅需女友端。双端联测模式 mock 还要把心愿守护 1.0.1 的构建产物放入同一个 dist 下的 boyfriend-app 目录。使用 Node 运行 test.cjs，依次传入 Playwright 模块路径、Chrome 可执行文件路径、模式和 dist 目录。
 
 | 模式 | 覆盖内容 |
 | --- | --- |
+| audio / audio-blocked | 首次播放、音量、前后台切换、手动关闭或开启后重启、自动播放受限时轻触恢复 |
 | spring | 收藏、动效、随机选择、分批加载、窄屏、输入与回执 |
 | mock | 模拟下单、重试、接单、退回、完成和取消 |
 | long | 36 条模拟心愿的列表滚动 |

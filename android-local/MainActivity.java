@@ -66,8 +66,8 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         FrameLayout frame = new FrameLayout(this);
-        boolean light = getPackageName().endsWith("wishboutique");
-        int backdrop = light ? 0xfffff8fa : 0xff2c3e50;
+        boolean isBoutique = "com.qiqi.wishboutique".equals(getPackageName());
+        int backdrop = isBoutique ? 0xfffff8fa : 0xff2c3e50;
         frame.setBackgroundColor(backdrop);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -78,7 +78,7 @@ public final class MainActivity extends Activity {
                 return WindowInsets.CONSUMED;
             });
         }
-        if (light) {
+        if (isBoutique) {
             getWindow().setStatusBarColor(backdrop);
             int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             if (Build.VERSION.SDK_INT >= 26) {
@@ -98,7 +98,7 @@ public final class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setMediaPlaybackRequiresUserGesture(!isBoutique);
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new WebChromeClient());
         frame.addView(web, new FrameLayout.LayoutParams(-1,-1));
