@@ -16,7 +16,7 @@
             <text class="mt-day-badge-num">{{ stats.devDay || 1 }}</text>
             <text>天</text>
           </view>
-          <view class="mt-cart-btn" @click="toggleMusic" hover-class="mt-hover">
+          <view :class="['mt-cart-btn', 'mt-music-btn']" @click="toggleMusic" hover-class="mt-hover">
             <text :class="['mt-music-icon', { on: musicOn }]">{{ musicOn ? '🎵' : '🔇' }}</text>
           </view>
           <view class="mt-cart-btn" @click="openOrders" hover-class="mt-hover">
@@ -449,7 +449,17 @@ export default {
   },
   onLoad() {
     this.hotWordsDup = this.hotWords.concat(this.hotWords); // 无缝循环
+    // 背景音乐：App/小程序端无自动播放限制，打开即播；
+    // H5 浏览器禁止"无交互自动出声"，延迟到首次触摸/点击页面时再创建播放（见 unlockBgm）
+    // #ifndef H5
     this.initBgm();
+    // #endif
+    // #ifdef H5
+    this._bgmHandler = (e) => this.unlockBgm(e);
+    ['touchstart', 'touchend', 'click', 'keydown'].forEach(e => {
+      document.addEventListener(e, this._bgmHandler, true);
+    });
+    // #endif
     this.refreshOrders(false);
     this.refreshStats();
     this.refreshItemStats();
@@ -462,12 +472,6 @@ export default {
       this.placeholderIdx = (this.placeholderIdx + 1) % this.placeholders.length;
       this.placeholderText = this.placeholders[this.placeholderIdx];
     }, 3500);
-    // H5 浏览器禁止无交互自动播放：首次触摸页面时补播
-    // #ifdef H5
-    this._bgmTouch = () => this.tryPlayBgm();
-    document.addEventListener('touchstart', this._bgmTouch, { once: true });
-    document.addEventListener('mousedown', this._bgmTouch, { once: true });
-    // #endif
     // 测量分类块 offsetTop（右侧滚动联动用）
     // 图片异步加载，可能改变高度。多次重测保证 onRightScroll 联动准确
     this.$nextTick(() => {
@@ -481,9 +485,11 @@ export default {
     if (this.placeholderTimer) clearInterval(this.placeholderTimer);
     if (this.bgm) { try { this.bgm.destroy(); } catch (e) {} this.bgm = null; }
     // #ifdef H5
-    if (this._bgmTouch) {
-      document.removeEventListener('touchstart', this._bgmTouch);
-      document.removeEventListener('mousedown', this._bgmTouch);
+    if (this._bgmHandler) {
+      ['touchstart', 'touchend', 'click', 'keydown'].forEach(e => {
+        document.removeEventListener(e, this._bgmHandler, true);
+      });
+      this._bgmHandler = null;
     }
     // #endif
   },
@@ -510,11 +516,13 @@ export default {
     },
     // ===== 甜甜 BGM =====
     initBgm() {
+      if (this.bgm) { this.tryPlayBgm(); return; }
       try {
         const bgm = uni.createInnerAudioContext();
         bgm.src = '/static/audio/bgm.wav';
         bgm.loop = true;
         bgm.volume = 0.4;
+        bgm.autoplay = false;
         bgm.onError(() => { /* 静默：播放失败不影响使用 */ });
         this.bgm = bgm;
         this.tryPlayBgm();
@@ -522,14 +530,45 @@ export default {
     },
     tryPlayBgm() {
       if (this.musicOn && this.bgm) {
-        try { this.bgm.play(); } catch (e) {}
+        try {
+          const p = this.bgm.play();
+          // H5 下 play() 可能返回 Promise；被自动播放策略拒绝时会 reject，静默吞掉
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
       }
     },
-    toggleMusic() {
-      this.musicOn = !this.musicOn;
-      if (!this.bgm) { this.initBgm(); return; }
+    // H5：首次用户交互（触摸/点击/按键）时解锁并播放，成功后移除监听
+    unlockBgm(e) {
+      // 点的是音乐按钮本身：交给 toggleMusic 处理，避免"刚解锁又被关掉"
+      if (e && e.target && e.target.closest && e.target.closest('.mt-music-btn')) return;
       if (this.musicOn) {
-        try { this.bgm.play(); } catch (e) {}
+        if (!this.bgm) this.initBgm();
+        else this.tryPlayBgm();
+      }
+      this.removeBgmListener();
+    },
+    removeBgmListener() {
+      // #ifdef H5
+      if (this._bgmHandler) {
+        ['touchstart', 'touchend', 'click', 'keydown'].forEach(e => {
+          document.removeEventListener(e, this._bgmHandler, true);
+        });
+        this._bgmHandler = null;
+      }
+      // #endif
+    },
+    toggleMusic() {
+      // 播放器还没创建（H5 刷新后首次点）：直接创建并播放，符合"想要声音"的意图
+      if (!this.bgm) {
+        this.musicOn = true;
+        this.initBgm();
+        this.removeBgmListener();
+        uni.showToast({ title: '音乐开启 ♪', icon: 'none', duration: 1200 });
+        return;
+      }
+      this.musicOn = !this.musicOn;
+      if (this.musicOn) {
+        try { const p = this.bgm.play(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (e) {}
       } else {
         try { this.bgm.pause(); } catch (e) {}
       }

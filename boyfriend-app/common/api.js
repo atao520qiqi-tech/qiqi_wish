@@ -3,7 +3,7 @@
  * 男朋友端：通过 HTTP 调用后端 API
  */
 
-const API_BASE = 'http://8.148.237.11:3001';
+const API_BASE = 'https://wish.zhongtao.me';
 
 /**
  * 获取订单列表

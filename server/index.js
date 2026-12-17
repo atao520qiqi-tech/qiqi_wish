@@ -25,7 +25,7 @@ const pool = mysql.createPool({
   host:               process.env.DB_HOST     || '127.0.0.1',
   port:               Number(process.env.DB_PORT || 3306),
   user:               process.env.DB_USER     || 'qiqi_app',
-  password:           process.env.DB_PASS     || '<DB_PASSWORD_REMOVED>',
+  password:           process.env.DB_PASS || '',
   database:           process.env.DB_NAME     || 'qiqi_wish',
   waitForConnections: true,
   connectionLimit:    10,
@@ -249,10 +249,25 @@ http.createServer(async (req, res) => {
         console.error('邮件发送失败：', e.message);
       }
 
-      const [r] = await pool.query(
-        'INSERT INTO orders (items, note, total, status, mail_sent, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-        [JSON.stringify(o.items), o.note || '', o.total || 0, '待实现', sent ? 1 : 0, stamp]
-      );
+      // 显式分配 id（不依赖 AUTO_INCREMENT），避免数据库权限问题
+      let newId;
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        const [[m]] = await conn.query('SELECT MAX(id) AS m FROM orders FOR UPDATE');
+        newId = (m?.m || 0) + 1;
+        const [r] = await conn.query(
+          'INSERT INTO orders (id, items, note, total, status, mail_sent, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [newId, JSON.stringify(o.items), o.note || '', o.total || 0, '待实现', sent ? 1 : 0, stamp]
+        );
+        await conn.commit();
+      } catch (e) {
+        await conn.rollback();
+        throw e;
+      } finally {
+        conn.release();
+      }
+      console.log(`[api] POST /api/orders -> id=${newId}`);
       // 心愿数 +1，首次许愿则记录 first_wish_at
       try {
         await pool.query(
@@ -260,7 +275,7 @@ http.createServer(async (req, res) => {
           [stamp]
         );
       } catch (e) { console.error('[stats]', e.message); }
-      const [rows] = await pool.query('SELECT * FROM orders WHERE id = ?', [r.insertId]);
+      const [rows] = await pool.query('SELECT * FROM orders WHERE id = ?', [newId]);
       res.writeHead(201, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify(row(rows[0])));
     }

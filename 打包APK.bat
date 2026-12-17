@@ -29,7 +29,7 @@ echo        - 应用版本名称：1.0.0
 echo.
 echo   C. 修改后端地址（如需）：
 echo      双击 common/api.js
-echo      确认：return 'http://8.148.237.11:3001';
+echo      确认：return 'https://wish.zhongtao.me';
 echo.
 echo   D. 开始打包 APK：
 echo      在 uniapp-qiqi 项目根目录 右键

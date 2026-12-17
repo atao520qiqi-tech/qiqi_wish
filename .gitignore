@@ -5,3 +5,10 @@ data/*.db
 android/local.properties
 android/.gradle/
 android/app/build/
+
+# 本地敏感文件（签名证书、含明文密码的维护脚本）
+android-signing/
+*.jks
+*.keystore
+reset-id.cjs
+data/*.db

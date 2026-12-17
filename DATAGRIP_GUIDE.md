@@ -71,7 +71,7 @@ SELECT 'REMOTE' AS src, * FROM WishBoutique_Remote.public.orders;
 ## 🔐 凭据
 
 > 服务器：`root@8.148.237.11`
-> 密码：`<SERVER_PASSWORD_REMOVED>`
+> 密码：`<服务器密码请自行填写>`
 > 数据库路径：`/opt/qiqi-wish/data/orders.db`
 
 (密码明文存在脚本里，仅限本地开发环境用，不要提交到 git。)
