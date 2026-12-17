@@ -35,7 +35,7 @@ python "$src\package_apk.py" "$work\release" $env:WISH_SIGNING_DIR $role
 if ($LASTEXITCODE) { throw '签名或校验失败' }
 ```
 
-prepare.py 重建所选客户端的临时源码目录，商品照片限制到最长边 448 像素。music.py 可重新生成内置音乐。女友端初次启动时自动循环播放，应用内音量为 85%。音乐按钮会记住用户选择，切到后台时暂停。标题使用 Ma Shan Zheng，字体分片和 OFL 许可随包分发。
+prepare.py 重建所选客户端的临时源码目录，商品照片限制到最长边 448 像素。music.py 可重新生成内置音乐。女友端初次启动时自动循环播放，应用内音量为 100%，内置音轨的峰值预留 1.5 dB 余量。音乐按钮会记住用户选择，切到后台时暂停。标题使用 Ma Shan Zheng，字体分片和 OFL 许可随包分发。
 
 ## 回归测试
 

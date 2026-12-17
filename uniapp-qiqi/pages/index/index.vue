@@ -359,7 +359,7 @@ export default {
         audio.onError(() => this.musicFailed(audio))
         // #endif
         audio.loop = true
-        audio.volume = 0.85
+        audio.volume = 1
         audio.src = '/static/audio/bgm.wav'
         this.bgm = audio
       }

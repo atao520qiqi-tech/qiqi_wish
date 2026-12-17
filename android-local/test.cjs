@@ -110,7 +110,22 @@ const snap=(pg,n)=>testing==='live'?null:pg.screenshot({path:n+'.png'});
        loop:window.mediaForCheck.loop,
        duration:window.mediaForCheck.duration
      }))
-     assert.deepEqual(audio,{volume:0.85,loop:true,duration:16})
+     assert.deepEqual(audio,{volume:1,loop:true,duration:16})
+     // Verify the packaged music as well as the playback setting. The bundled
+     // generator writes 16-bit mono PCM with a standard 44-byte WAV header.
+     const wav=fs.readFileSync(path.join(root,'uniapp-qiqi/static/audio/bgm.wav'))
+     assert.equal(wav.toString('ascii',36,40),'data')
+     assert.equal(wav.readUInt16LE(34),16)
+     let peak=0, energy=0
+     for(let i=44;i<wav.length;i+=2){
+       const sample=wav.readInt16LE(i)/32768
+       peak=Math.max(peak,Math.abs(sample))
+       energy+=sample*sample
+     }
+     const rmsDb=10*Math.log10(energy/((wav.length-44)/2))
+     assert(rmsDb>=-17 && rmsDb<=-12,'Check BGM level before releasing')
+     assert(peak<0.90 && peak>0.80,'Check BGM headroom')
+     console.log('PASS BGM peak/RMS in dBFS',(20*Math.log10(peak)).toFixed(2),rmsDb.toFixed(2))
      await pause()
      await wait(quiet)
      await resume(a)
