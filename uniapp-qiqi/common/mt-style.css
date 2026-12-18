@@ -38,8 +38,8 @@
 .catalog { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-gap:23rpx; padding:7rpx 28rpx 42rpx }
 .mt-item { overflow:hidden; border-radius:32rpx; background:white; box-shadow:0 6rpx 25rpx #a2435d10; border:2rpx solid white; animation:appear .36s ease backwards; position:relative }
 .picture { display:flex; align-items:center; justify-content:center; height:226rpx; background:#ffe7e9; font-size:72rpx; border-radius:30rpx 30rpx 12rpx 12rpx; position:relative; overflow:hidden }
-.picture image,.peek-photo image { width:100%; height:100%; transition:transform .33s }
-.picture:active image { transform:scale(1.05) }
+.picture .catalog-art,.peek-photo .catalog-art { width:100%; height:100%; transition:transform .33s }
+.picture:active .catalog-art { transform:scale(1.05) }
 .favorite,.popular { position:absolute; display:flex; align-items:center; justify-content:center; top:15rpx }
 .favorite { right:15rpx; background:#fffefadb; width:62rpx; height:62rpx; border-radius:50%; color:#784753; font-size:35rpx; box-shadow:0 1rpx 8rpx #44221112 }
 .favorite:before,.mt-add-btn:before,.minus:before { content:""; position:absolute; inset:-9rpx }
@@ -74,8 +74,8 @@
 }
 
 /* Item viewer, basket and receipt */
-.peek { width:84%; max-width:390px; border-radius:44rpx; background:#fffafa; animation:bloom .42s ease; overflow:hidden }
-.peek-photo { position:relative; height:37vh; max-height:550rpx; animation:fade .45s }
+.peek { width:84%; max-width:390px; border-radius:44rpx; background:#fffafa; animation:bloom .42s ease; overflow-x:hidden }
+.peek-photo { position:relative; animation:fade .45s }
 .close { position:absolute; top:20rpx; right:20rpx; background:#fffdfde6 }
 .peek-copy { padding:20rpx 34rpx 34rpx; color:var(--muted) }
 .preview-fav { color:var(--rose); background:#ffe7ec }
@@ -89,7 +89,7 @@
 .clear { margin-left:auto; padding:20rpx; color:var(--muted) }
 .draft { min-height:0; max-height:40vh; overflow:hidden }
 .draft-row { padding:17rpx 0; border-bottom:1px dashed #eddce2 }
-.draft-row image { width:103rpx; height:103rpx; border-radius:24rpx; flex:none }
+.draft-row .catalog-art { width:103rpx; height:103rpx; border-radius:24rpx; flex:none }
 .draft-copy { flex:1; min-width:0; padding:0 18rpx; font-weight:600; font-size:28rpx }
 .draft-copy text+text { font-size:23rpx; color:var(--muted); margin-top:7rpx; font-weight:400 }
 .postcard { background:repeating-linear-gradient(135deg,#ffd2d8 0,#ffd2d8 16rpx,#fff9f8 16rpx,#fff9f8 28rpx,#e9dafa 28rpx,#e9dafa 44rpx,#fff9f8 44rpx,#fff9f8 56rpx) top/100% 9rpx no-repeat,#fff6f4; padding:28rpx 22rpx 14rpx; border-radius:24rpx; margin:32rpx 0 }
@@ -117,7 +117,7 @@
   .handle,.draft-copy text+text { display:none }
   .drawer-title,.postcard,.postcard textarea { margin:0 0 6px }
   .draft-row { padding:6px 0 }
-  .draft-row image { width:36px; height:36px }
+  .draft-row .catalog-art { width:36px; height:36px }
   .postcard { padding:12px 14px 4px }
   .postcard textarea { height:39px }
   .mt-checkout-btn,.drawer-title .round { height:39px }
@@ -128,5 +128,47 @@
   .hero-copy { top:28px }
   .picture { height:166px }
   .ink-title { font-size:40px }
-  .peek-photo { height:30vh }
 }
+
+/* Date deck */
+.date-strip,.date-places,.place,.date-draw { display:flex; align-items:center }
+.date-strip { margin:6rpx 28rpx 22rpx; justify-content:space-between }
+.date-places { padding:7rpx; border-radius:42rpx; background:#f9e9ec }
+.place { font-size:25rpx; height:59rpx; width:123rpx; justify-content:center; border-radius:40rpx; color:#885963 }
+.place.selected { background:white; box-shadow:0 4rpx 12rpx #c2768c28; color:#c63262; font-weight:bold; animation:pop .32s ease-out }
+.date-draw { position:relative; overflow:hidden; padding:0 34rpx; border-radius:39rpx; height:71rpx; color:#fff; font-weight:600; font-size:26rpx; box-shadow:0 6rpx 15rpx #bd568627; background:linear-gradient(120deg,#dc6699,#c44c79) }
+.date-draw .wish-icon { margin-right:9rpx; font-size:32rpx; color:#fff5bc; animation:floaty 2.7s ease-in-out infinite }
+.date-draw:after,.peek-photo:after { content:''; position:absolute; top:-30%; left:0; width:36%; height:160%; pointer-events:none; opacity:0; background:linear-gradient(90deg,transparent,#fff7,transparent); animation:foil 4s 1s infinite }
+.date-draw:active,.place:active { transform:scale(.96) }
+@keyframes foil { 0% { opacity:0; transform:translateX(-160%) skew(-20deg) } 7% { opacity:.85 } 24%,100% { opacity:0; transform:translateX(440%) skew(-20deg) } }
+.peek { max-height:93vh; overflow-y:auto }
+.peek-photo { overflow:hidden; height:min(56vw,260px); background:#ffe8e9 }
+.peek-photo:after { animation:foil 3.1s .11s both }
+.illustration-note { position:absolute; right:17rpx; bottom:14rpx; padding:3rpx 12rpx; color:white; font-size:19rpx; border-radius:18rpx; background:#38202085 }
+.play-tip { display:block; line-height:1.68; margin-top:10rpx; font-size:28rpx; color:#754e60; min-height:3.36em }
+.invitation .peek-photo .catalog-art { animation:turn-card .54s cubic-bezier(.2,.74,.24,1) }
+.invitation .sticker { animation:date-sticker .66s .1s cubic-bezier(.18,.91,.4,1.45) backwards, floaty 3s .84s ease-in-out infinite }
+.peek-photo .stub { top:28rpx; left:28rpx; padding:7rpx 21rpx; font-size:24rpx }
+.peek-photo .ticket-title { font-size:36rpx }
+@keyframes turn-card { from { transform:perspective(650px) rotateY(-87deg) scale(.86); opacity:.3 } }
+@keyframes date-sticker { from { transform:translateY(25%) rotate(-28deg) scale(.55); opacity:0 } }
+.rays,.rays>view { position:absolute; pointer-events:none; left:50%; top:50%; width:0; height:0 }
+.rays .wish-icon { opacity:0; font-size:36rpx; color:white; animation:glitter .95s .22s ease-out }
+.rays>view:nth-child(2n) .wish-icon { color:#fff6bd; animation-delay:.33s }
+@keyframes glitter { from { transform:translateY(-45rpx) scale(.4) } 35% { opacity:1 } to { opacity:0; transform:translateY(-234rpx) rotate(75deg) } }
+
+/* Short effects only after tapping. */
+.preview-fav { position:relative }
+.preview-fav.liked .wish-icon { animation:pop .48s ease }
+.heart-dust { position:absolute; pointer-events:none; top:50%; left:50%; width:8rpx; height:8rpx; border-radius:50%; opacity:0; color:#ff4085;
+  box-shadow:-24px 0,23px 3px #ffc557,0 -21px #ffa1bf,0 23px #ffe198,16px -18px,-18px -15px #ffe198,-17px 16px #ff6d7d,17px 18px #fb8ab3;
+  animation:heart-dust .63s ease-out }
+@keyframes heart-dust { 0% { transform:scale(.3) } 25% { opacity:1 } 100% { opacity:0; transform:rotate(28deg) scale(2.2) } }
+.rabbit-kiss { position:absolute; left:20%; bottom:22%; pointer-events:none; color:#fa5888; font-size:34rpx }
+.rabbit-kiss .wish-icon { position:absolute; opacity:0; animation:kiss 1.5s ease-out }
+.rabbit-kiss .wish-icon:nth-child(2) { left:54rpx; animation-delay:.12s; color:white }
+.rabbit-kiss .wish-icon:nth-child(3) { left:120rpx; animation-delay:.31s; font-size:44rpx }
+.rabbit-kiss .wish-icon:nth-child(4) { left:85rpx; animation-delay:.46s; color:#ffb44b }
+.rabbit-kiss .wish-icon:nth-child(5) { left:32rpx; animation-delay:.5s; font-size:29rpx }
+@keyframes kiss { 0% { transform:scale(.3) } 20% { opacity:1 } 55% { transform:translate(-16rpx,-97rpx) rotate(-18deg) } 100% { transform:translate(20rpx,-175rpx) rotate(26deg); opacity:0 } }
+@media (max-height:510px) { .peek-photo { height:32vh } .actions { margin-top:18rpx } }

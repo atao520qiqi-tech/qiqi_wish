@@ -26,7 +26,7 @@
           </view>
           <view class="letter-items">
             <view v-for="(it, idx) in order.items.slice(0,3)" :key="idx" class="record-item">
-              <image v-if="images[it.id]" :src="images[it.id]" mode="aspectFill"/>
+              <catalog-art v-if="products[it.id]" :item="products[it.id]" small/>
               <view class="unknown" v-else><wish-icon name="heart"/></view>
               <view class="record-name"><text>{{ it.name }}</text><text v-if="it.priceLabel">{{ it.priceLabel }}</text></view>
               <text>× {{ it.qty }}</text>
@@ -64,7 +64,7 @@
         </view>
         <view v-else class="o-status-tag cancelled">这份心愿已取消</view>
         <view v-for="(it,i) in detailOrder.items" :key="i" class="record-item">
-          <image v-if="images[it.id]" :src="images[it.id]" mode="aspectFill"/>
+          <catalog-art v-if="products[it.id]" :item="products[it.id]" small/>
           <view class="record-name"><text>{{ it.name }}</text><text>{{ it.priceLabel }}</text></view>
           <text>× {{ it.qty }}</text>
         </view>
@@ -92,15 +92,16 @@
 import { fetchOrders, cancelOrder } from '@/common/api.js';
 
 import items from '@/common/items.js'
+import CatalogArt from '@/components/CatalogArt.vue'
 import PetalSky from '@/components/PetalSky.vue'
 import WishIcon from '@/components/WishIcon.vue'
 
-const images = Object.freeze(Object.fromEntries(items.map(it=>[it.id,it.image])))
+const products = Object.freeze(Object.fromEntries(items.map(it=>[it.id,it])))
 export default {
-  components:{ WishIcon,PetalSky },
+  components:{ CatalogArt, WishIcon,PetalSky },
   data() {
     return {
-      images, quiet:uni.getStorageSync('wish-motion')==='off',
+      products, quiet:uni.getStorageSync('wish-motion')==='off',
       steps:['待实现','已接单','已完成'],
       orders: [], ready:false, loadError:false, cancelTarget:null,
       activeTab: 'all',
@@ -264,7 +265,7 @@ export default {
 .done { color:#30806b; background:#e5f8ef }
 .cancelled { color:#877c87; background:#f5f1f4 }
 .record-item { display:flex; align-items:center; padding:17rpx 0; color:var(--muted); font-size:25rpx }
-.record-item image,.unknown { width:98rpx; height:98rpx; border-radius:22rpx; background:var(--blush); flex:none; margin-right:22rpx }
+.record-item .catalog-art,.unknown { width:98rpx; height:98rpx; border-radius:22rpx; background:var(--blush); flex:none; margin-right:22rpx }
 .unknown { display:flex; justify-content:center; align-items:center; color:#df6d89; font-size:45rpx }
 .record-name { flex:1; min-width:0; padding-right:10rpx; overflow-wrap:anywhere }
 .record-name text { display:block }

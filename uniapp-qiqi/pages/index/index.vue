@@ -8,7 +8,11 @@
         <view class="days" v-if="stats.devDay">第 {{ stats.devDay }} 天<text class="dot">·</text>已许下 {{ stats.totalWishes || 0 }} 个心愿</view>
         <view class="days" v-else>把小小的喜欢，写给我吧</view>
       </view>
-      <view class="bunny" role="button" aria-label="听听小兔说什么" @click="bunnyNote" />
+      <view class="bunny" role="button" aria-label="听听小兔说什么" @click="bunnyNote">
+        <view v-if="bunnyStars && !quiet" :key="bunnyStars" class="rabbit-kiss" aria-hidden="true">
+          <wish-icon v-for="n in 5" :key="n" name="heart" solid />
+        </view>
+      </view>
     </view>
     <view class="tools">
       <view class="search" :class="{ focused: searching }">
@@ -30,22 +34,30 @@
       <view class="rail">
         <view v-for="c in categories" :id="'tab-'+c.id" :key="c.id" class="category" :class="{ chosen: activeId === c.id }"
           role="button" :aria-pressed="activeId === c.id" @click="switchCat(c.id)">
-          <wish-icon v-if="c.id === 'saved'" name="heart" :solid="activeId === c.id" />{{ c.name }}
+          <wish-icon v-if="c.id === 'saved'" name="heart" :solid="activeId === c.id" />
+          <wish-icon v-if="c.id === 'dates'" name="stars" solid />{{ c.name }}
         </view>
       </view>
     </scroll-view>
     <view v-else class="results"><text>找到 {{ filtered.length }} 个心愿</text><text @click="clearSearch">返回全部</text></view>
 
     <scroll-view class="shelf" scroll-y :show-scrollbar="false" :key="section" @scroll="checkShelf">
+      <view v-if="section === 'dates'" class="date-strip">
+        <view class="date-places">
+          <view v-for="place in places" :key="place" class="place" :class="{ selected:place===outing }"
+            role="button" :aria-pressed="place===outing" @click="outing=place">{{ place }}</view>
+        </view>
+        <view class="date-draw" role="button" @click="surprise"><wish-icon name="stars" solid />抽一签</view>
+      </view>
       <view v-if="filtered.length" class="catalog">
         <view v-for="(item,i) in shown" :key="item.id" class="mt-item"
           :style="{animationDelay: Math.min(i,5)*38+'ms'}" @click="inspect(item)">
           <view class="picture">
-            <image v-if="!imgFailed.has(item.id)" mode="aspectFill" :src="item.image" @error="onImgError(item.id)" />
-            <text v-else>{{ item.emoji }}</text>
+            <catalog-art :item="item" />
             <view class="favorite" role="button" :aria-label="saved.includes(item.id) ? '取消收藏' : '收藏'"
               :class="{ liked:saved.includes(item.id) }" @click.stop="favorite(item)">
               <wish-icon name="heart" :solid="saved.includes(item.id)" />
+              <view v-if="sparkId===item.id" class="heart-dust" aria-hidden="true"/>
             </view>
             <view v-if="hotIds.has(item.id)" class="popular"><wish-icon name="stars" solid />心愿榜</view>
           </view>
@@ -79,26 +91,32 @@
         <wish-icon name="bag" :key="cartCount" /><text>心愿篮</text><text v-if="cartCount" class="bubble">{{ cartCount }}</text>
       </view>
       <view class="primary mt-cart-bar-btn" role="button" @click="cartCount ? cartOpen = true : surprise()">
-        <wish-icon :name="cartCount?'plane':'shuffle'" />{{ cartCount ? '去许愿 · '+cartCount : '帮我挑一个' }}
+        <wish-icon :name="cartCount?'plane':'shuffle'" />{{ cartCount ? '去许愿 · '+cartCount : section==='dates' ? '抽一张约会签' : '帮我挑一个' }}
       </view>
     </view>
 
     <view class="veil" v-if="preview" @click="preview=null">
-      <view class="peek" @click.stop>
+      <view class="peek" :class="{ invitation:preview.tip }" @click.stop>
         <view class="peek-photo" :key="preview.id">
-          <image :src="preview.image" mode="aspectFill" />
+          <catalog-art :item="preview" />
+          <view v-if="preview.tip" class="rays" aria-hidden="true">
+            <view v-for="n in 9" :key="n" :style="{ transform:'rotate('+(40*n)+'deg)' }"><wish-icon name="stars" solid/></view>
+          </view>
+          <text v-if="preview.tile" class="illustration-note">商品示意图</text>
           <view class="round close" role="button" aria-label="关闭" @click="preview=null"><wish-icon name="close"/></view>
         </view>
         <view class="peek-copy">
           <view class="line">
             <text class="panel-title">{{ preview.name }}</text>
-            <view class="round preview-fav" @click="favorite(preview)" aria-label="收藏心愿" role="button">
+            <view class="round preview-fav" :class="{ liked:saved.includes(preview.id) }" @click="favorite(preview)" aria-label="收藏心愿" role="button">
               <wish-icon name="heart" :solid="saved.includes(preview.id)"/>
+              <view v-if="sparkId===preview.id" class="heart-dust" aria-hidden="true"/>
             </view>
           </view>
-          <text>{{ preview.priceLabel }}</text>
+          <text v-if="preview.tip" class="play-tip">{{ preview.tip }}</text>
+          <text v-else>{{ preview.priceLabel }}</text>
           <view class="line actions">
-            <view class="soft-button" @click="surprise">换一个</view>
+            <view class="soft-button" role="button" @click="surprise">{{ section==='dates' ? '换一签' : '换一个' }}</view>
             <view class="primary" @click="add(preview); preview=null"><wish-icon name="bag"/>加入心愿篮</view>
           </view>
         </view>
@@ -115,7 +133,7 @@
         </view>
         <scroll-view scroll-y class="draft" v-if="cartCount">
           <view class="line draft-row" v-for="x in cart" :key="x.id">
-            <image :src="x.image" mode="aspectFill" />
+            <catalog-art :item="x" small/>
             <view class="draft-copy"><text>{{ x.name }}</text><text>{{ x.priceLabel }}</text></view>
             <view class="stepper">
               <view class="minus" role="button" aria-label="减少一份" @click="remove(x)"><wish-icon name="minus" /></view>
@@ -160,23 +178,26 @@
 
 <script>
 import items from '@/common/items.js'
+import CatalogArt from '@/components/CatalogArt.vue'
 import { fetchOrders, createOrder, fetchStats, fetchItemStats } from '@/common/api.js'
 import PetalSky from '@/components/PetalSky.vue'
 import WishIcon from '@/components/WishIcon.vue'
 
 const names = ['美食','甜品','水果','小零食','饮料','约会','出游','美妆','兑换券','陪伴','宠爱']
 const categories = [{ id:'all', name:'全部' }, { id:'saved', name:'收藏' },
+  { id:'dates', name:'约会签' }, { id:'fresh', name:'上新' },
   ...names.map((name,i) => ({ id:'c'+i, name }))]
 const letters = ['今天也想听你说说小愿望', '有空一起去看晚霞吧', '抱抱已经给你留好了', '下一封信，想写给你']
 const batch = 12
 
 export default {
-  components: { PetalSky, WishIcon },
+  components: { CatalogArt, PetalSky, WishIcon },
   data() {
     const saved = uni.getStorageSync('wish-favorites')
     return {
       categories, activeId:'all', anchor:'', limit:batch,
-      searchText:'', searching:false, imgFailed:new Set(),
+      searchText:'', searching:false, outing:'不限', places:['不限','在家','出门'],
+      bunnyStars:0, sparkId:'',
       saved:Array.isArray(saved) ? saved : [], preview:null,
       cart:[], cartOpen:false, note:'', submitting:false, sentOpen:false, knownId:null,
       quiet:uni.getStorageSync('wish-motion') === 'off', away:false,
@@ -188,8 +209,10 @@ export default {
     query() { return this.searchText.trim().toLowerCase() },
     section() { return this.query ? 'q:'+this.query : this.activeId },
     filtered() {
-      if (this.query) return items.filter(it => [it.name,it.category,it.priceLabel].some(v => (v||'').toLowerCase().includes(this.query)))
+      if (this.query) return items.filter(it => [it.name,it.category,it.priceLabel,it.place,it.tip].some(v => (v||'').toLowerCase().includes(this.query)))
       if (this.activeId === 'all') return items
+      if (this.activeId === 'fresh') return items.filter(it => it.fresh)
+      if (this.activeId === 'dates') return items.filter(it => it.tip && (this.outing === '不限' || it.place === this.outing))
       if (this.activeId === 'saved') return items.filter(it => this.saved.includes(it.id))
       const cat = this.categories.find(c => c.id === this.activeId)
       return items.filter(it => it.category === cat.name)
@@ -205,7 +228,8 @@ export default {
     }
   },
   watch: {
-    section() { this.limit = batch }
+    section() { this.limit = batch },
+    outing() { this.limit = batch; this._drawn=[] }
   },
   onLoad() {
     this._flightId = 0
@@ -238,6 +262,7 @@ export default {
   onHide() { this.away=true; clearInterval(this._poll) },
   onUnload() {
     clearInterval(this._poll)
+    clearTimeout(this._sparkTimer)
     clearTimeout(this._sentTimer)
     clearTimeout(this._toastTimer)
     this.releaseBgm()
@@ -251,11 +276,13 @@ export default {
     toggleEffects() {
       this.quiet=!this.quiet
       uni.setStorageSync('wish-motion',this.quiet?'off':'on')
-      if (this.quiet) this.flights=[]
+      if (this.quiet) { this.flights=[]; this.sparkId=''; this.bunnyStars=0 }
       this.showToast(this.quiet?'已减少动效':'花瓣和星光已开启')
     },
-    bunnyNote() { this.showToast(letters[this._message++ % letters.length]) },
-    onImgError(id) { this.imgFailed=new Set(this.imgFailed).add(id) },
+    bunnyNote() {
+      if (!this.quiet) this.bunnyStars++
+      this.showToast(letters[this._message++ % letters.length])
+    },
     finishSearch() { uni.hideKeyboard() },
     clearSearch() { this.searchText=''; this.switchCat('all') },
     switchCat(id) {
@@ -273,12 +300,25 @@ export default {
     favorite(item) {
       this.saved = this.saved.includes(item.id) ? this.saved.filter(id=>id!==item.id) : [item.id,...this.saved]
       uni.setStorageSync('wish-favorites',this.saved)
+      clearTimeout(this._sparkTimer)
+      this.sparkId = !this.quiet && this.saved.includes(item.id) ? item.id : ''
+      if (this.sparkId) this._sparkTimer=setTimeout(()=>{ this.sparkId='' },680)
     },
     inspect(item) { this.preview=item },
     surprise() {
       const list=this.filtered.length ? this.filtered : items
-      const candidates=list.length>1 ? list.filter(i=>i!==this.preview) : list
-      this.inspect(candidates[Math.floor(Math.random()*candidates.length)])
+      // Draw the entire selected deck once before repeating a date.
+      let candidates=list.filter(i=>i!==this.preview)
+      if (this.section==='dates') {
+        const drawn=this._drawn || []
+        const unseen=candidates.filter(i=>!drawn.includes(i.id))
+        if (unseen.length) candidates=unseen
+        else this._drawn=[]
+      }
+      if (!candidates.length) candidates=list
+      const pick=candidates[Math.floor(Math.random()*candidates.length)]
+      if (this.section==='dates') this._drawn=[...(this._drawn || []),pick.id]
+      this.inspect(pick)
     },
     add(item) {
       if (this.submitting) return

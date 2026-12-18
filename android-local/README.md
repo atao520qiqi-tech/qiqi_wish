@@ -39,12 +39,13 @@ prepare.py 重建所选客户端的临时源码目录，商品照片限制到最
 
 ## 回归测试
 
-本地测试使用 Playwright 与 Chrome。audio、audio-blocked、spring、long 和 live 仅需女友端。双端联测模式 mock 还要把心愿守护 1.0.1 的构建产物放入同一个 dist 下的 boyfriend-app 目录。使用 Node 运行 test.cjs，依次传入 Playwright 模块路径、Chrome 可执行文件路径、模式和 dist 目录。
+本地测试使用 Playwright 与 Chrome。audio、audio-blocked、spring、dates、long 和 live 仅需女友端。双端联测模式 mock 还要把心愿守护 1.0.1 的构建产物放入同一个 dist 下的 boyfriend-app 目录。使用 Node 运行 test.cjs，依次传入 Playwright 模块路径、Chrome 可执行文件路径、模式和 dist 目录。
 
 | 模式 | 覆盖内容 |
 | --- | --- |
 | audio / audio-blocked | 首次播放、音量、前后台切换、手动关闭或开启后重启、自动播放受限时轻触恢复 |
-| spring | 收藏、动效、随机选择、分批加载、窄屏、输入与回执 |
+| dates | 约会签分组抽取和去重、上新、兑换券、混合心愿篮和订单缩略图 |
+| spring | 收藏、动效、随机选择、分批加载全部 210 项并检查配图、窄屏、输入与回执 |
 | mock | 模拟下单、重试、接单、退回、完成和取消 |
 | long | 36 条模拟心愿的列表滚动 |
 | live | 只读检查线上 GET 请求，拦截写入，关闭截图 |

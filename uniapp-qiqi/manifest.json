@@ -2,8 +2,8 @@
     "name" : "琪琪许愿铺",
     "appid" : "__UNI__815E460",
     "description" : "把想要的，都告诉我吧 ♡",
-    "versionName" : "1.1.2",
-    "versionCode" : "112",
+    "versionName" : "1.2.0",
+    "versionCode" : "120",
     "transformPx" : false,
     "app-plus" : {
         "usingComponents" : true,

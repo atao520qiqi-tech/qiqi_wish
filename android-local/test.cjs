@@ -149,6 +149,62 @@ const snap=(pg,n)=>testing==='live'?null:pg.screenshot({path:n+'.png'});
    assert.deepEqual(errors,[])
    return
  }
+ if (testing==='dates') {
+   await tap(a,'.bunny')
+   await wait(()=>a.locator('.rabbit-kiss').count())
+   await tap(a,'#tab-dates')
+   await contains(a,'.mt-item','交换画像')
+   await sleep(720)
+   await snap(a,'dates')
+   for (const place of ['在家','出门']) {
+     await a.locator('.place').filter({hasText:place}).first().tap()
+     await wait(async()=>await a.locator('.mt-item').count()===10)
+     await tap(a,'.date-draw')
+     const seen=new Set()
+     for(let i=0;i<10;i++){
+       await contains(a,'.peek .stub',place)
+       const name=await a.locator('.peek .panel-title').textContent()
+       assert(!seen.has(name),'repeat before deck exhausted '+name)
+       seen.add(name)
+       assert((await a.locator('.play-tip').textContent()).length>10)
+       if(!i){await sleep(1150);await snap(a,place==='在家'?'indoors':'outdoors')}
+       if(i<9)await tap(a,'.peek .soft-button')
+     }
+     if(place==='在家')assert.equal(await back(a),true)
+   }
+   assert.equal(orders.length,0)
+   await tap(a,'.peek .primary')
+   await tap(a,'.basket')
+   await wait(()=>a.locator('.draft-row .mini .sticker').isVisible())
+   assert.equal(await back(a),true)
+   await tap(a,'#tab-fresh')
+   await contains(a,'.mt-item','华夫饼')
+   await sleep(650)
+   await snap(a,'fresh')
+   await a.locator('.mt-search-input input').fill('兑换券')
+   await wait(async()=>await a.locator('.ticket-title').count()===9)
+   await sleep(730)
+   await snap(a,'tickets')
+   await tap(a,'.mt-item .mt-add-btn')
+   await tap(a,'.mt-search-clear')
+   await tap(a,'#tab-all')
+   await tap(a,'.mt-item .mt-add-btn')
+   await tap(a,'.basket')
+   await wait(async()=>await a.locator('.draft-row .mini').count()===3)
+   await sleep(550)
+   await snap(a,'mixed')
+   await tap(a,'.mt-checkout-btn')
+   await wait(()=>orders.length===1)
+   assert.equal(orders[0].items.length,3)
+   assert.equal(orders[0].items[1].id,'sorrycoupon')
+   assert.equal(orders[0].items[2].id,'bbq')
+   await tap(a,'.mt-sent-modal')
+   await tap(a,'.records')
+   await wait(async()=>await a.locator('.o-card .mini').count()===3)
+   assert.deepEqual(errors,[])
+   console.log('PASS date decks, tickets, new items, mixed basket, order thumbnails')
+   return
+ }
  if(testing==='spring') {
    await a.evaluate(()=>document.fonts.ready)
    await sleep(500)
@@ -162,7 +218,7 @@ const snap=(pg,n)=>testing==='live'?null:pg.screenshot({path:n+'.png'});
    await tap(a,'.mt-item .favorite')
    await tap(a,'#tab-saved')
    await wait(async()=>await a.locator('.mt-item').count()===1)
-   await tap(a,'.picture uni-image')
+   await tap(a,'.picture .catalog-art')
    await sleep(600);await snap(a,'preview');assert.equal(await back(a),true)
    await tap(a,'#tab-all')
    await tap(a,'.mt-item .mt-add-btn')
@@ -184,17 +240,20 @@ const snap=(pg,n)=>testing==='live'?null:pg.screenshot({path:n+'.png'});
      const el=Array.from(document.querySelectorAll('.shelf .uni-scroll-view')).find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))
      el.scrollTop=el.scrollHeight
    })
-   for(let i=0;i<16;i++){
+   const expected=210
+   for(let i=0;i<Math.ceil(expected/12);i++){
      const start=await a.locator('.mt-item').count()
-     if(start===170)break
+     if(start===expected)break
      await bottom(a)
      await wait(async()=>await a.locator('.mt-item').count()>start)
    }
-   assert.equal(await a.locator('.mt-item').count(),170)
+   assert.equal(await a.locator('.mt-item').count(),expected)
+   await wait(()=>a.evaluate(()=>[...document.querySelectorAll('.mt-item .catalog-art img')].filter(i=>i.complete && i.naturalWidth>0).length===210))
+   assert.equal(await a.locator('.art-fallback').count(),0)
    await bottom(a)
    await sleep(370)
    assert(await a.locator('.mt-item').last().evaluate(el=>el.getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top+2))
-   console.log('PASS shuffle, favorites, reduced motion, flight and all 170 items')
+   console.log('PASS shuffle, favorites, reduced motion, flight and all 210 items')
    await a.setViewportSize({width:320,height:610})
    await tap(a,'#tab-saved'); await sleep(450); await snap(a,'narrow')
    await tap(a,'.basket');await sleep(450);await snap(a,'drawer')

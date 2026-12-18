@@ -2,6 +2,7 @@
   <view class="sky" aria-hidden="true">
     <image class="sky-picture" src="/static/letter/spring.png" mode="aspectFill"/>
     <view class="sky-glow" />
+    <view class="shooting" /><view class="shooting second" />
     <view v-for="n in 6" :key="'s'+n" :class="'glint g'+n" />
     <view v-for="n in 7" :key="'p'+n" :class="'petal p'+n" />
   </view>
@@ -40,4 +41,8 @@
   68% { transform:translate(-36rpx,214rpx) rotate(186deg) }
   100% { transform:translate(-112rpx,340rpx) rotate(350deg); opacity:0 }
 }
+.shooting { position:absolute; width:139rpx; height:3rpx; background:linear-gradient(90deg,#fff,transparent); top:0; left:89%; opacity:0; animation:fly-star 7s 1s ease-in infinite }
+.shooting:before { content:''; width:8rpx; height:8rpx; position:absolute; top:-3rpx; background:white; border-radius:50%; box-shadow:0 0 6px 2px #fff8bb }
+.shooting.second { left:64%; width:88rpx; animation-delay:4.8s; animation-duration:9s }
+@keyframes fly-star { 0% { transform:translate(60rpx,-10rpx) rotate(-27deg) } 5% { opacity:1 } 18%,100% { opacity:0; transform:translate(-399rpx,223rpx) rotate(-27deg) } }
 </style>
