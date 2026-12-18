@@ -5,6 +5,15 @@
 
 const API_BASE = 'https://wish.zhongtao.me';
 
+// 按创建时间给完整心愿单编号，最早的一份为 1。时间相同时保留接口顺序。
+// 各状态页共用这个编号，更新心愿时仍使用原始 id。
+function numberWishes(orders) {
+  const time = order => Date.parse(order.createdAt) || 0;
+  return orders.slice()
+    .sort((a, b) => time(b) - time(a))
+    .map((order, index) => ({ ...order, wishNumber: orders.length - index }));
+}
+
 /**
  * 获取订单列表
  */
@@ -17,7 +26,7 @@ export function fetchOrders() {
       success: (res) => {
         if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error((res.data && res.data.error) || '获取失败'));
         if (!Array.isArray(res.data)) return reject(new Error('订单数据格式错误'));
-        resolve(res.data);
+        resolve(numberWishes(res.data));
       },
       fail: () => reject(new Error('网络连接失败，请检查网络'))
     });

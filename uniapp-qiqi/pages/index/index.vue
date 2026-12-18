@@ -167,7 +167,8 @@
         </view>
         <view class="envelope"><view class="letter"><wish-icon name="heart" solid /></view><view class="fold"/></view>
         <text class="ink-title">心愿已寄出</text>
-        <text>第 {{ knownId }} 号心愿，等他来签收</text>
+        <text v-if="sentNumber">第 {{ sentNumber }} 号心愿，等他来签收</text>
+        <text v-else>等他来签收</text>
         <view class="soft-button">收好回执</view>
       </view>
     </view>
@@ -199,7 +200,7 @@ export default {
       searchText:'', searching:false, outing:'不限', places:['不限','在家','出门'],
       bunnyStars:0, sparkId:'',
       saved:Array.isArray(saved) ? saved : [], preview:null,
-      cart:[], cartOpen:false, note:'', submitting:false, sentOpen:false, knownId:null,
+      cart:[], cartOpen:false, note:'', submitting:false, sentOpen:false, sentOrderId:null,
       quiet:uni.getStorageSync('wish-motion') === 'off', away:false,
       musicOn:uni.getStorageSync('wish-music') !== 'off', bgm:null,
       orders:[], stats:{}, itemSoldMap:{}, toastMsg:'', flights:[]
@@ -220,6 +221,10 @@ export default {
     shown() { return this.filtered.slice(0,this.limit) },
     counts() { return this.cart.reduce((map,x) => { map[x.id]=x.qty; return map },{}) },
     cartCount() { return this.cart.reduce((s,x) => s+x.qty,0) },
+    sentNumber() {
+      const order = this.orders.find(o => o.id === this.sentOrderId)
+      return order && order.wishNumber
+    },
     pendingOrderCount() { return this.orders.filter(o => ['待实现','已接单'].includes(o.status)).length },
     hotIds() {
       const top = {}
@@ -360,9 +365,11 @@ export default {
         this.cart=[]
         this.note=''
         this.cartOpen=false
-        this.knownId=order.id
+        this.sentOrderId=order.id
         this.toastMsg=''
         this.sentOpen=true
+        // 提交只返回单条记录。刷新全量列表后再显示序号，避免把旧缓存的条数当作新编号。
+        this.refreshOrders()
         this.refreshStats()
         this.refreshItemStats()
         clearTimeout(this._sentTimer)

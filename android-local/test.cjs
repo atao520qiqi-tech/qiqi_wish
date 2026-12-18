@@ -6,6 +6,16 @@ const testing=process.argv[4]||'mock';
 const root=path.resolve(process.argv[5]||'dist');
 const orders=[], calls=[], errors=[], pages=[];
 let failNext=false, total=0;
+// 混合状态和乱序返回的数据，模拟删除旧记录后 id 从 2 跳到 17。
+if(testing==='numbering'){
+  total=40
+  for(const [id,day,status] of [[17,3,'已完成'],[2,2,'待实现'],[1,1,'已完成'],[9,4,'已取消']]){
+    const createdAt=new Date(Date.UTC(2025,8,day)).toISOString()
+    const game=id===17
+    const item={id:game?'game':'bbq',name:game?'陪玩一局游戏':'烧烤拼盘',qty:1,priceLabel:'一起过周末'}
+    orders.push({id,status,createdAt,completedAt:status==='已完成'?createdAt:null,items:[item]})
+  }
+}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function network(route,d) {
   const req=route.request(),u=new URL(req.url()),p=u.pathname,method=req.method();
@@ -83,11 +93,19 @@ const snap=(pg,n)=>testing==='live'?null:pg.screenshot({path:n+'.png'});
    args:['--autoplay-policy=no-user-gesture-required']});
  try{
  const a=await start(browser,'uniapp-qiqi');
- const b=testing==='mock'?await start(browser,'boyfriend-app',360,740):null;
+ const b=(testing==='mock'||testing==='numbering')?await start(browser,'boyfriend-app',360,740):null;
  await wait(()=>calls.length>=(b ? 5 : 3));await sleep(600);
  console.log('GET routes',calls.slice(0,5),'product views',await a.locator('.mt-item').count());
  await snap(a,'wish');if(b)await snap(b,'guard');
- if(testing==='live'){assert.equal(errors.length,0);console.log('PASS read-only');return}
+ if(testing==='live'){
+   await tap(a,'.records')
+   await wait(async()=>await a.locator('.o-card,.blank-title').count()>0)
+   const labels=await a.locator('.o-footer').evaluateAll(rows=>rows.map(row=>row.firstElementChild.textContent.trim()))
+   assert.deepEqual(labels,Array.from({length:labels.length},(_,i)=>'心愿 No.'+(labels.length-i)))
+   assert.equal(errors.length,0)
+   console.log('PASS read-only, consecutive wish numbers:',labels.length)
+   return
+ }
  if (testing==='audio' || testing==='audio-blocked') {
    const playing=()=>a.evaluate(()=>!!(window.mediaForCheck && !window.mediaForCheck.paused &&
      !window.mediaForCheck.muted && window.mediaForCheck.currentTime>0))
@@ -147,6 +165,51 @@ const snap=(pg,n)=>testing==='live'?null:pg.screenshot({path:n+'.png'});
      console.log('PASS cold start, loop, pause/resume, saved off/on',audio)
    }
    assert.deepEqual(errors,[])
+   return
+ }
+ if(testing==='numbering') {
+   await tap(a,'.mt-item .mt-add-btn')
+   await tap(a,'.mt-cart-bar-btn')
+   await tap(a,'.mt-checkout-btn')
+   await contains(a,'.mt-sent-modal','第 5 号心愿')
+   assert.equal(orders[0].id,41)
+   await tap(a,'.mt-sent-modal')
+   await tap(a,'.records')
+   await wait(async()=>await a.locator('.o-card').count()===5)
+   const labels=()=>a.locator('.o-footer').evaluateAll(rows=>rows.map(row=>row.firstElementChild.textContent.trim()))
+   assert.deepEqual(await labels(),[5,4,3,2,1].map(n=>'心愿 No.'+n))
+   await contains(a,'.o-card:nth-child(3)','陪玩一局游戏')
+   await a.locator('.o-tab').filter({hasText:'已完成'}).tap()
+   await wait(async()=>await a.locator('.o-card').count()===2)
+   assert.deepEqual(await labels(),['心愿 No.3','心愿 No.1'])
+   await tap(a,'.o-card')
+   await contains(a,'.o-detail .panel-title','心愿 No.3')
+   await back(a)
+   await a.locator('.o-tab').filter({hasText:'全部'}).tap()
+   await wait(async()=>await a.locator('.o-card').count()===5)
+   await a.locator('.o-card').nth(2).scrollIntoViewIfNeeded()
+   await sleep(600)
+   await snap(a,'order-numbers')
+   await b.reload({waitUntil:'domcontentloaded'})
+   await contains(b,'.order-id','No.5')
+   await tap(b,'.btn-accept')
+   await wait(()=>orders[0].status==='已接单')
+   assert(calls.some(([,method,p])=>method==='PATCH' && p==='/api/orders/41'))
+   await resume(a)
+   await contains(a,'.wish-toast','#5 被接收')
+   await contains(b,'.accepted-card .order-id','No.5')
+   await tap(b,'uni-tabbar .uni-tabbar__item:last-child')
+   await contains(b,'.history-id','No.3')
+   await a.locator('.o-tab').filter({hasText:'待实现'}).tap()
+   await contains(a,'.o-card','心愿 No.2')
+   await tap(a,'.o-action-btn.ghost')
+   await tap(a,'.confirm-cancel')
+   await wait(()=>orders.find(o=>o.id===2).status==='已取消')
+   await a.locator('.o-tab').filter({hasText:'已取消'}).tap()
+   await wait(async()=>await a.locator('.o-card').count()===2)
+   assert.deepEqual(await labels(),['心愿 No.4','心愿 No.2'])
+   assert.deepEqual(errors,[])
+   console.log('PASS chronological labels, filters, receipt, detail, status toast, both clients and PATCH by original id')
    return
  }
  if (testing==='dates') {

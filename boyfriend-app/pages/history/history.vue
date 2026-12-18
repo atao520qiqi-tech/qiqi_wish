@@ -21,7 +21,7 @@
       <view v-for="order in doneOrders" :key="order.id" class="history-card">
         <view class="history-header">
           <text class="history-date">✅ {{ formatDate(order.completedAt) }}</text>
-          <text class="history-id">No.{{ order.id }}</text>
+          <text class="history-id">No.{{ order.wishNumber }}</text>
         </view>
         <view class="history-items">
           <view v-for="item in order.items" :key="item.id" class="history-item">

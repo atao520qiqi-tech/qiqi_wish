@@ -35,7 +35,7 @@
           </view>
           <view v-if="order.note" class="note-strip">{{ order.note }}</view>
           <view class="line o-footer">
-            <text>心愿 No.{{ order.id }}</text>
+            <text>心愿 No.{{ order.wishNumber }}</text>
             <view class="o-actions" @click.stop v-if="order.status==='待实现'||order.status==='已接单'">
               <view class="o-action-btn ghost" v-if="order.status==='待实现'" @click="cancelTarget=order">取消</view>
               <view class="o-action-btn" @click="shareText(order)"><wish-icon name="copy"/>复制提醒</view>
@@ -53,7 +53,7 @@
 
     <view v-if="detailOrder" class="veil" @click="detailOrder=null">
       <view class="o-detail" @click.stop>
-        <view class="line"><text class="panel-title">心愿 No.{{ detailOrder.id }}</text>
+        <view class="line"><text class="panel-title">心愿 No.{{ detailOrder.wishNumber }}</text>
           <view class="round" role="button" aria-label="关闭详情" @click="detailOrder=null"><wish-icon name="close" /></view>
         </view>
         <view class="timeline" v-if="detailOrder.status!=='已取消'">
@@ -168,8 +168,8 @@ export default {
         // 状态变化提醒
         list.forEach(o => {
           if (this.lastIds.has(o.id) && this.knownStatuses.get(o.id) && this.knownStatuses.get(o.id) !== o.status) {
-            if (o.status === '已接单') this.showToast(`心愿 #${o.id} 被接收啦`);
-            else if (o.status === '已完成') this.showToast(`心愿 #${o.id} 已完成 ♡`);
+            if (o.status === '已接单') this.showToast(`心愿 #${o.wishNumber} 被接收啦`);
+            else if (o.status === '已完成') this.showToast(`心愿 #${o.wishNumber} 已完成 ♡`);
           }
         });
         this.orders = list;

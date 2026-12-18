@@ -2,8 +2,8 @@
     "name" : "心愿守护",
     "appid" : "__UNI__10021DE",
     "description" : "接收并守护她的每一个心愿",
-    "versionName" : "1.0.0",
-    "versionCode" : "100",
+    "versionName" : "1.0.2",
+    "versionCode" : "102",
     "transformPx" : false,
     "app-plus" : {
         "usingComponents" : true,
